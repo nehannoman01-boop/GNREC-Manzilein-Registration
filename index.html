@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("gnrec_manzilein_theme")==="dark"?"dark":"light")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3f6fc">
+<meta name="description" content="GNREC MANZILEIN — Sports Morning. Free registration portal for students of Classes 1–8.">
+<title>GNREC MANZILEIN — Sports Morning Registration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Nicer font when online; falls back to system fonts offline. Non-blocking. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+<style>
+:root,html[data-theme=light]{
+  color-scheme:light;
+  --font:'Outfit','Segoe UI',system-ui,-apple-system,Roboto,'Helvetica Neue',Arial,sans-serif;
+  --bg:#f3f6fc; --bg-grad:linear-gradient(180deg,#ffffff 0%,#f0f4fc 50%,#e6edf9 100%);
+  --blob1:radial-gradient(closest-side,rgba(70,125,255,.20),rgba(70,125,255,0));
+  --blob2:radial-gradient(closest-side,rgba(50,165,230,.15),rgba(50,165,230,0));
+  --lane:rgba(30,70,160,.06);
+  --ink:#0b1220; --ink2:#233152; --mute:#4b5a7c; --faint:#7886a6; --ph:#8a97b4;
+  --line:rgba(18,38,90,.12); --line2:rgba(18,38,90,.22);
+  --accent:#2f62e8; --accent-ink:#1f4fd0; --accent-soft:rgba(47,98,232,.10);
+  --card:linear-gradient(180deg,#ffffff,#f9fbff);
+  --card-shadow:0 26px 60px -30px rgba(20,45,110,.32),0 2px 8px rgba(20,45,110,.05);
+  --card-edge:inset 0 1px 0 #ffffff; --card-top:rgba(47,98,232,.5);
+  --field:#f3f6fc; --soft:rgba(18,38,90,.05); --soft2:rgba(18,38,90,.09);
+  --modal:#ffffff; --backdrop:rgba(10,22,54,.5); --toast:#ffffff;
+  --cg-bg:radial-gradient(90% 70% at 50% 18%,#ffffff 0%,#eef3fc 55%,#e2eaf8 100%);
+  --btn:linear-gradient(135deg,#3f78ff,#2552d0); --btn-shadow:0 16px 34px -14px rgba(47,98,232,.6);
+  --num-bg:rgba(47,98,232,.10); --num-ink:#1d46b8; --num-shadow:none; --hl:rgba(47,98,232,.22);
+  --red:#e5484d; --red-ink:#ffffff; --err:#c42d46;
+  --dup-h:#1b3c9a; --dup-p:#3d4d72; --dup-li:#ffffff; --dup-li-ink:#1b2744;
+  --bar-bg:rgba(18,38,90,.10); --focus-ring:rgba(47,98,232,.15); --focus-glow:rgba(47,98,232,.18);
+  --mark-bg:linear-gradient(180deg,#ffffff,#eaf0fd); --mark-ink:#1b3c9a; --mark-glow:rgba(47,98,232,.22);
+}
+html[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#0a1636; --bg-grad:linear-gradient(165deg,#15327a 0%,#0f2257 38%,#0a1740 72%,#08112e 100%);
+  --blob1:radial-gradient(closest-side,rgba(90,150,255,.50),rgba(90,150,255,0));
+  --blob2:radial-gradient(closest-side,rgba(40,170,230,.28),rgba(40,170,230,0));
+  --lane:rgba(170,205,255,.07);
+  --ink:#eaf0ff; --ink2:#cfdcff; --mute:#a6b6dc; --faint:#7f90bb; --ph:#7388b8;
+  --line:rgba(170,200,255,.18); --line2:rgba(185,212,255,.30);
+  --accent:#6fa8ff; --accent-ink:#bcd5ff; --accent-soft:rgba(111,168,255,.14);
+  --card:linear-gradient(180deg,rgba(170,205,255,.16),rgba(110,160,255,.07));
+  --card-shadow:0 30px 70px -30px rgba(2,8,28,.85);
+  --card-edge:inset 0 1px 0 rgba(200,222,255,.16); --card-top:rgba(140,185,255,.6);
+  --field:rgba(8,20,58,.45); --soft:rgba(170,205,255,.09); --soft2:rgba(170,205,255,.15);
+  --modal:linear-gradient(180deg,#183a86,#0f2257); --backdrop:rgba(2,5,14,.78); --toast:#14306f;
+  --cg-bg:radial-gradient(90% 70% at 50% 25%,#2349a6 0%,#12297a 40%,#0a1740 80%);
+  --btn:linear-gradient(135deg,#5b92ff,#3566e8); --btn-shadow:0 18px 44px -14px rgba(60,110,240,.65);
+  --num-bg:rgba(130,185,255,.20); --num-ink:#d3e4ff; --num-shadow:0 0 44px rgba(90,140,255,.6); --hl:rgba(111,168,255,.35);
+  --red:#ff7b8b; --red-ink:#1a0408; --err:#ff9dab;
+  --dup-h:#dfe5ff; --dup-p:#b9c1d8; --dup-li:rgba(0,0,0,.3); --dup-li-ink:#e6eaf7;
+  --bar-bg:rgba(170,205,255,.16); --focus-ring:rgba(111,168,255,.13); --focus-glow:rgba(111,168,255,.22);
+  --mark-bg:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.02)); --mark-ink:#ffffff; --mark-glow:rgba(111,168,255,.28);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body.noscroll{overflow:hidden}
+a{color:inherit}
+button{font-family:inherit;cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- Background: soft light + faint track lanes (transform only) ---------- */
+.bg{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none;background:var(--bg-grad)}
+.bg::after{content:'';position:absolute;inset:0;background:repeating-radial-gradient(ellipse 120% 75% at 50% 112%,transparent 0 46px,var(--lane) 46px 47.5px)}
+.blob{position:absolute;border-radius:50%;will-change:transform;transform:translate3d(0,0,0)}
+.b1{width:80vmax;height:80vmax;left:50%;top:-52vmax;margin-left:-40vmax;background:var(--blob1);animation:drift1 26s ease-in-out infinite alternate}
+.b2{width:70vmax;height:70vmax;right:-35vmax;bottom:-30vmax;background:var(--blob2);animation:drift2 32s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate3d(8vmax,5vmax,0) scale(1.08)}}
+@keyframes drift2{to{transform:translate3d(-10vmax,-6vmax,0) scale(1.1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- Layout ---------- */
+#app{position:relative;z-index:1;min-height:100vh;min-height:100dvh}
+.wrap{width:100%;max-width:580px;margin:0 auto;padding:max(22px,env(safe-area-inset-top)) 18px max(34px,env(safe-area-inset-bottom))}
+.wrap.wide{max-width:1080px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;min-height:44px}
+.topbar .spacer{flex:1}
+.pill-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:6px 16px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);text-decoration:none;font-weight:500;font-size:.88rem;transition:transform .25s}
+.pill-link:hover{transform:translateY(-2px)}
+.pill-link:active{transform:scale(.97)}
+.pill-link svg{flex:none}
+.rise{opacity:0;transform:translate3d(0,20px,0);animation:rise .8s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:var(--d,0s)}
+@keyframes rise{to{opacity:1;transform:translate3d(0,0,0)}}
+.fade-in{animation:fadeIn .5s ease both}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* ---------- Hero ---------- */
+.hero{text-align:center;padding:14px 0 26px}
+.mark{position:relative;width:60px;height:60px;margin:0 auto 18px;display:grid;place-items:center;border-radius:18px;border:1px solid var(--line2);background:var(--mark-bg);font-weight:700;letter-spacing:.06em;font-size:1.05rem;color:var(--mark-ink);box-shadow:0 10px 26px -12px var(--mark-glow)}
+.mark.sm{width:44px;height:44px;border-radius:13px;font-size:.88rem;margin:0}
+.institute{margin:-6px 0 16px;font-size:.92rem;font-weight:500;letter-spacing:.14em;color:var(--ink2)}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;margin:0 0 14px;padding:6px 14px;border-radius:999px;font-size:.74rem;letter-spacing:.18em;text-transform:uppercase;font-weight:500;color:var(--mute);border:1px solid var(--line);background:var(--soft)}
+.eyebrow b{width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block}
+h1.title{margin:0;font-weight:700;line-height:1.05;letter-spacing:.035em;font-size:clamp(2.1rem,9.6vw,3.7rem);color:var(--ink);text-wrap:balance}
+h2.subtitle{margin:14px 0 0;display:inline-flex;align-items:center;gap:16px;font-weight:300;font-size:clamp(1.05rem,4.4vw,1.35rem);letter-spacing:.22em;color:var(--mute)}
+h2.subtitle::before,h2.subtitle::after{content:'';width:clamp(24px,9vw,52px);height:1px;background:linear-gradient(90deg,transparent,var(--line2))}
+h2.subtitle::after{transform:scaleX(-1)}
+.count-pill{margin:22px auto 0;display:inline-flex;align-items:center;gap:10px;padding:8px 16px;border-radius:999px;background:var(--soft);border:1px solid var(--line);color:var(--mute);font-weight:400;font-size:.92rem}
+.count-pill b{font-size:1.1rem;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);position:relative}
+.live-dot::after{content:'';position:absolute;inset:0;border-radius:50%;background:var(--accent);animation:ping 2.4s ease-out infinite}
+@keyframes ping{0%{transform:scale(1);opacity:.7}100%{transform:scale(3);opacity:0}}
+
+/* ---------- Cards / form ---------- */
+.card{position:relative;border-radius:22px;border:1px solid var(--line);background:var(--card);box-shadow:var(--card-shadow),var(--card-edge)}
+.card::before{content:'';position:absolute;left:14%;right:14%;top:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--card-top),transparent)}
+.form-card{padding:28px 24px 24px}
+.card-title{margin:0 0 4px;font-size:1.3rem;font-weight:600}
+.card-sub{margin:0 0 22px;color:var(--mute);font-size:.95rem}
+.field{margin-bottom:18px}
+.field>label,.field>.lbl{display:flex;align-items:baseline;gap:6px;font-weight:500;font-size:.9rem;margin-bottom:8px;color:var(--ink2)}
+.field em{font-style:normal;color:var(--accent)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.row2 .field{min-width:0}
+@media (max-width:440px){.row2{grid-template-columns:1fr;gap:0}}
+.control{position:relative;border-radius:13px;background:var(--field);border:1px solid var(--line);transition:transform .25s}
+.control:focus-within{transform:translateY(-1px)}
+.control::after{content:'';position:absolute;inset:-1px;border-radius:14px;border:1.5px solid var(--accent);box-shadow:0 0 0 4px var(--focus-ring),0 0 26px var(--focus-glow);opacity:0;transition:opacity .25s;pointer-events:none}
+.control:focus-within::after{opacity:1}
+.field.invalid .control::after{opacity:1;border-color:var(--red);box-shadow:0 0 0 4px rgba(229,72,77,.13),0 0 22px rgba(229,72,77,.18)}
+.control input{width:100%;height:54px;padding:0 16px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:1.02rem;outline:none;border-radius:13px}
+.control input::placeholder{color:var(--ph)}
+.control.with-btn input{padding-right:52px}
+.eye{position:absolute;right:5px;top:5px;width:44px;height:44px;border:0;border-radius:11px;background:transparent;color:var(--mute);display:grid;place-items:center;z-index:2}
+.err{margin:7px 2px 0;font-size:.85rem;color:var(--err);font-weight:400;display:none}
+.field.invalid .err{display:block;animation:fadeIn .3s ease both}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.chip{position:relative;display:block;cursor:pointer}
+.chip input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.chip span{position:relative;display:grid;place-items:center;height:52px;border-radius:13px;border:1px solid var(--line);background:var(--field);font-weight:600;font-size:1.1rem;color:var(--ink2);overflow:hidden;transition:transform .22s,color .22s,border-color .22s}
+.chip span::before{content:'';position:absolute;inset:0;background:var(--btn);opacity:0;transition:opacity .22s}
+.chip span b{position:relative;font-weight:600}
+.chip:hover span{transform:translateY(-2px);border-color:var(--line2)}
+.chip:active span{transform:scale(.95)}
+.chip input:checked+span{color:#fff;transform:scale(1.04);border-color:transparent}
+.chip input:checked+span::before{opacity:1}
+.chip input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.field.invalid .chips .chip span{border-color:rgba(229,72,77,.55)}
+
+.btn-register{position:relative;overflow:hidden;width:100%;height:62px;border:0;border-radius:16px;background:var(--btn);color:#fff;font-weight:700;font-size:1.1rem;letter-spacing:.08em;text-transform:uppercase;box-shadow:var(--btn-shadow);transition:transform .25s;display:flex;align-items:center;justify-content:center;gap:12px;will-change:transform}
+.btn-register::after{content:'';position:absolute;top:0;bottom:0;left:0;width:36%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.26),transparent);transform:translate3d(-160%,0,0) skewX(-18deg);animation:sheen 4.2s ease-in-out infinite;will-change:transform}
+@keyframes sheen{0%{transform:translate3d(-160%,0,0) skewX(-18deg)}55%,100%{transform:translate3d(400%,0,0) skewX(-18deg)}}
+.btn-register:hover{transform:translateY(-3px)}
+.btn-register:active{transform:scale(.98)}
+.btn-register[disabled]{cursor:progress;opacity:.9}
+.spin{display:none;width:20px;height:20px;border-radius:50%;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .7s linear infinite}
+.btn-register.loading .spin{display:block}
+.btn-ghost{height:48px;padding:0 22px;border-radius:13px;border:1px solid var(--line2);background:var(--soft);color:var(--ink);font-weight:500;font-size:.95rem;transition:transform .25s}
+.btn-ghost:hover{transform:translateY(-2px)}
+.btn-ghost:active{transform:scale(.97)}
+.btn-solid{height:48px;padding:0 24px;border-radius:13px;border:0;background:var(--btn);color:#fff;font-weight:600;font-size:.96rem;box-shadow:var(--btn-shadow);transition:transform .25s}
+.btn-solid:hover{transform:translateY(-2px)}
+.btn-solid:active{transform:scale(.97)}
+.btn-solid.red{background:var(--red);color:var(--red-ink);box-shadow:none}
+.fine{margin:16px 0 0;text-align:center;color:var(--faint);font-size:.86rem}
+.form-error{display:none;margin:0 0 16px;padding:12px 14px;border-radius:12px;background:rgba(229,72,77,.1);border:1px solid rgba(229,72,77,.35);color:var(--err);font-size:.92rem}
+.form-error.show{display:block;animation:fadeIn .3s ease both}
+.shake{animation:shake .45s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake{10%,90%{transform:translate3d(-2px,0,0)}20%,80%{transform:translate3d(4px,0,0)}30%,50%,70%{transform:translate3d(-6px,0,0)}40%,60%{transform:translate3d(6px,0,0)}}
+
+.dup{display:none;margin:0 0 18px;padding:16px;border-radius:16px;background:var(--accent-soft);border:1px solid rgba(47,98,232,.3)}
+.dup.show{display:block;animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.dup h4{margin:0 0 6px;font-size:1rem;font-weight:600;color:var(--dup-h)}
+.dup p{margin:0 0 10px;color:var(--dup-p);font-size:.92rem}
+.dup ul{margin:0 0 14px;padding:0;list-style:none;display:grid;gap:6px}
+.dup li{padding:9px 12px;border-radius:10px;background:var(--dup-li);border:1px solid var(--line);font-size:.9rem;color:var(--dup-li-ink)}
+.dup li b{color:var(--accent-ink)}
+.dup .row-btns{display:flex;gap:10px;flex-wrap:wrap}
+.dup .row-btns button{flex:1;min-width:140px}
+.foot{margin-top:28px;text-align:center;font-size:.82rem;color:var(--faint)}
+.foot a{color:var(--mute);text-decoration:none;border-bottom:1px solid var(--line2);padding-bottom:1px}
+
+/* ---------- Congratulations (calm, no confetti, no circle) ---------- */
+.congrats{position:fixed;inset:0;z-index:50;display:grid;place-items:center;overflow-y:auto;padding:24px 18px;background:var(--cg-bg);animation:fadeIn .5s ease both}
+.congrats.out{animation:fadeOut .4s ease both}
+@keyframes fadeOut{to{opacity:0}}
+.cg-inner{position:relative;width:100%;max-width:560px;text-align:center;padding:10px 0}
+.cg-eyebrow{margin:0 0 8px;letter-spacing:.3em;text-transform:uppercase;font-size:.74rem;font-weight:500;color:var(--accent-ink)}
+.cg-title{margin:0;font-weight:700;font-size:clamp(2.1rem,9.5vw,3.3rem);line-height:1.08;color:var(--ink);letter-spacing:.01em}
+.cg-name{margin:12px 0 0;font-size:clamp(1.2rem,5.2vw,1.7rem);font-weight:500;color:var(--ink2);word-break:break-word}
+.cg-badge{margin:34px auto 0;text-align:center}
+.cg-label{display:block;font-weight:500;letter-spacing:.34em;text-transform:uppercase;font-size:clamp(.82rem,3.4vw,1rem);color:var(--accent-ink);margin-bottom:6px}
+.cg-num{display:block;font-weight:800;line-height:1;font-size:clamp(5rem,28vw,9.5rem);font-variant-numeric:tabular-nums;color:var(--ink);text-shadow:var(--num-shadow);transform-origin:center;animation:numIn .9s .35s cubic-bezier(.2,1.1,.3,1) both}
+@keyframes numIn{from{opacity:0;transform:translate3d(0,16px,0) scale(.92)}to{opacity:1;transform:none}}
+.cg-line{display:block;height:3px;width:min(46vw,170px);margin:18px auto 0;border-radius:3px;background:var(--btn);transform:scaleX(0);animation:grow .9s .9s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes grow{to{transform:scaleX(1)}}
+.cg-meta{margin:16px 0 0;color:var(--mute);font-weight:500;letter-spacing:.05em}
+.cg-note{margin:14px auto 0;max-width:420px;color:var(--mute);font-size:.97rem}
+.cg-note b{color:var(--ink);font-weight:600}
+.cg-actions{margin-top:26px;display:grid;gap:12px;max-width:420px;margin-left:auto;margin-right:auto}
+.cg-stagger{opacity:0;transform:translate3d(0,18px,0);animation:rise .7s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:var(--d,0s)}
+
+/* ---------- Login / Admin ---------- */
+.login-card{margin-top:8vh;padding:32px 24px 26px;text-align:center}
+.login-card .mark{margin-bottom:18px}
+.admin-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:8px 0 22px}
+.admin-brand{display:flex;align-items:center;gap:14px}
+.admin-brand h1{margin:0;font-size:1.2rem;font-weight:700;letter-spacing:.04em;line-height:1.1}
+.admin-brand p{margin:2px 0 0;color:var(--mute);font-size:.78rem;letter-spacing:.18em;text-transform:uppercase}
+.admin-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border-radius:12px;font-size:.8rem;font-weight:500;border:1px solid var(--line);background:var(--soft);color:var(--mute)}
+.badge i{width:8px;height:8px;border-radius:50%;background:var(--faint)}
+.badge.live i{background:var(--accent)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:14px}
+.tile{padding:20px 22px;border-radius:20px}
+.tile .k{color:var(--mute);font-size:.76rem;letter-spacing:.16em;text-transform:uppercase;font-weight:500}
+.tile .v{margin-top:8px;font-size:3rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:var(--ink)}
+.tile .v.acc{color:var(--accent)}
+.tile .s{margin-top:8px;color:var(--faint);font-size:.84rem}
+.breakdown{grid-column:1/-1;padding:18px 22px}
+.breakdown .k{color:var(--mute);font-size:.76rem;letter-spacing:.16em;text-transform:uppercase;font-weight:500}
+.bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px 22px;margin-top:14px}
+.bar-row{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-size:.85rem;color:var(--mute)}
+.bar-row b{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:600}
+.bar{height:6px;border-radius:6px;background:var(--bar-bg);overflow:hidden}
+.bar i{display:block;height:100%;width:100%;border-radius:6px;background:var(--btn);transform-origin:left center;transform:scaleX(0);transition:transform .9s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px;margin-bottom:14px;border-radius:20px}
+.search{position:relative;flex:1;min-width:220px}
+.search svg{position:absolute;left:16px;top:50%;margin-top:-9px;width:18px;height:18px;color:var(--mute);z-index:2}
+.search .control input{height:50px;padding:0 46px 0 46px}
+.clear{position:absolute;right:7px;top:7px;width:36px;height:36px;border-radius:10px;border:0;background:var(--soft2);color:var(--mute);display:none;place-items:center;z-index:2}
+.clear.show{display:grid}
+.tb-btns{display:flex;gap:10px;flex-wrap:wrap}
+.list{border-radius:20px;overflow:hidden}
+.list-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 20px;color:var(--mute);font-size:.88rem}
+.list-head,.row{display:grid;grid-template-columns:84px minmax(0,1.8fr) 74px 64px minmax(0,1.3fr) 50px;align-items:center;gap:10px;padding:0 20px}
+.list-head{height:40px;color:var(--faint);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;font-weight:500;border-top:1px solid var(--line);background:var(--soft)}
+.row{position:relative;min-height:60px;border-top:1px solid var(--line)}
+.row::before{content:'';position:absolute;inset:0;background:var(--accent-soft);opacity:0;transition:opacity .25s;pointer-events:none}
+.row:hover::before{opacity:1}
+.row.in{opacity:0;transform:translate3d(0,10px,0);animation:rise .5s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i,0)*26ms)}
+.c-num b{display:inline-block;padding:4px 11px;border-radius:9px;background:var(--num-bg);color:var(--num-ink);font-weight:600;font-variant-numeric:tabular-nums}
+.c-name{font-weight:500;word-break:break-word}
+.c-name mark{background:var(--hl);color:inherit;border-radius:4px;padding:0 2px}
+.c-phone{font-variant-numeric:tabular-nums;color:var(--ink2);word-break:break-all}
+.none{font-style:normal;color:var(--faint)}
+.meta{display:contents}
+.icon-btn{width:40px;height:40px;border-radius:11px;border:1px solid var(--line);background:var(--soft);color:var(--mute);display:grid;place-items:center;transition:transform .2s,color .2s}
+.icon-btn:hover{transform:translateY(-2px);color:var(--red)}
+.icon-btn:active{transform:scale(.92)}
+.empty{display:none;padding:46px 20px;text-align:center;color:var(--mute);border-top:1px solid var(--line)}
+.empty.show{display:block}
+.empty b{display:block;font-size:1.05rem;color:var(--ink);margin-bottom:4px;font-weight:600}
+@media (max-width:720px){
+  .wrap{padding-left:14px;padding-right:14px}
+  .list-head{display:none}
+  .row{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"num name del" "meta meta meta";row-gap:8px;padding:14px}
+  .c-num{grid-area:num}.c-name{grid-area:name;font-size:1.05rem}.row .icon-btn{grid-area:del}
+  .meta{grid-area:meta;display:flex;flex-wrap:wrap;gap:8px}
+  .meta span{padding:5px 11px;border-radius:999px;background:var(--soft);font-size:.84rem;color:var(--ink2)}
+  .meta span[data-l]::before{content:attr(data-l) " ";color:var(--faint)}
+  .stats{grid-template-columns:1fr 1fr;gap:10px}
+  .tile{padding:16px}.tile .k{font-size:.68rem;letter-spacing:.1em}.tile .v{font-size:2.3rem}.tile .s{display:none}
+  .admin-actions{width:100%}.admin-actions .pill-link{flex:1;padding:9px 10px;font-size:.82rem}
+  .tb-btns{width:100%}.tb-btns button{flex:1}
+  .list-meta span:last-child{display:none}
+}
+
+/* ---------- Modal / toast ---------- */
+.mb{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:16px;overflow-y:auto;background:var(--backdrop);opacity:0;transition:opacity .25s}
+.mb.show{opacity:1}
+.modal{width:100%;max-width:470px;margin:auto;padding:26px 22px 22px;border-radius:22px;background:var(--modal);border:1px solid var(--line2);box-shadow:0 50px 120px -30px rgba(5,12,40,.6);color:var(--ink);transform:translate3d(0,22px,0) scale(.97);opacity:0;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.mb.show .modal{transform:none;opacity:1}
+.modal h3{margin:0 0 4px;font-size:1.25rem;font-weight:600}
+.modal .m-sub{margin:0 0 18px;color:var(--mute);font-size:.94rem}
+.m-actions{display:flex;gap:10px;margin-top:6px}
+.m-actions>*{flex:1}
+#toasts{position:fixed;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));z-index:90;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;padding:0 14px}
+.toast{max-width:420px;padding:13px 18px;border-radius:14px;background:var(--toast);color:var(--ink);border:1px solid var(--line2);box-shadow:0 20px 50px -14px rgba(10,25,70,.45);font-weight:500;font-size:.94rem;animation:toastIn .45s cubic-bezier(.2,.9,.3,1.2) both}
+.toast.ok{border-color:rgba(47,98,232,.5)}
+.toast.bad{border-color:rgba(229,72,77,.6)}
+.toast.out{animation:toastOut .35s ease forwards}
+@keyframes toastIn{from{opacity:0;transform:translate3d(0,22px,0) scale(.96)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translate3d(0,14px,0)}}
+.fatal{text-align:center;margin-top:20vh;padding:0 20px}
+.fatal h2{font-size:1.6rem;margin:0 0 8px;font-weight:600}
+.fatal p{color:var(--mute);max-width:420px;margin:0 auto 20px}
+.loading-screen{display:grid;place-items:center;min-height:100vh;min-height:100dvh}
+.loading-screen .spin{display:block;width:40px;height:40px;border-width:3px;border-color:var(--line2);border-top-color:var(--accent)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .rise,.cg-stagger,.row.in{opacity:1;transform:none}
+  .btn-register::after{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="bg" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div></div>
+
+<div id="app"><div class="loading-screen"><div class="spin"></div></div></div>
+<div id="toasts" aria-live="polite"></div>
+<noscript><p style="position:relative;z-index:5;padding:24px;text-align:center">Please enable JavaScript to use the registration portal.</p></noscript>
+
+<script>
+'use strict';
+/* =====================================================================
+   ██████  CONFIG — PASTE YOUR FIREBASE CONFIG HERE  ██████
+   ---------------------------------------------------------------------
+   • Leave this object EMPTY  → portal runs in local / offline mode
+     (all data saved in this browser's localStorage).
+   • Paste your Firebase web-app config  → the SAME portal automatically
+     syncs everything through Firestore, shared across all devices.
+   No other code change is needed.
+   Example:
+     const FIREBASE_CONFIG = {
+       apiKey: "AIza...", authDomain: "xxx.firebaseapp.com",
+       projectId: "xxx", storageBucket: "xxx.appspot.com",
+       messagingSenderId: "123", appId: "1:123:web:abc"
+     };
+   ===================================================================== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyA-_NjsBYt4QaCaVKTFK1bkqzMOm-HiBjI",
+  authDomain: "gnrec-manzilein-registration.firebaseapp.com",
+  projectId: "gnrec-manzilein-registration",
+  storageBucket: "gnrec-manzilein-registration.firebasestorage.app",
+  messagingSenderId: "70904453813",
+  appId: "1:70904453813:web:e8e923c00d5c0ed8723cfc"
+};
+/* =============================== END CONFIG ============================ */
+
+const FIREBASE_SDK_VERSION = '10.14.1';
+const USE_FIREBASE = !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId);
+
+/* ---------------------------------------------------------------------
+   SEED DATA — the 33 pre-registered participants (number, name, class, age, phone)
+   --------------------------------------------------------------------- */
+const SEED = [
+  [1,'Nawah',6,10,'03429033206'],
+  [2,'Sinan.M',3,10,'03333067051'],
+  [3,'Emaan Ali',6,12,'03152277363'],
+  [4,'Mohmamad Rahim',3,8,'03453669233'],
+  [5,'Aban Ali',7,13,'03488282766'],
+  [6,'Obaid Wali',7,11,'03323487656'],
+  [7,'Manara Iftakhar',7,12,'03415087771'],
+  [8,'Sheeza Mir',6,11,''],
+  [9,'Behrawer Hussain',6,12,'03335683768'],
+  [10,'Danyal Ali Khan',6,11,'03708655477'],
+  [11,'Hania Noor',6,11,'03442148690'],
+  [12,'Araiz Noor',6,11,'03455231948'],
+  [13,'Ammaar Noor Hussain',7,12,'03333668129'],
+  [14,'Mifrah Mir',7,12,'03312123680'],
+  [15,'Ehan Shah',7,12,'03002780180'],
+  [16,'Nairah Ali',7,12,'03100863522'],
+  [17,'Ashish Khalid',3,8,'03002264001'],
+  [18,'Arsh Iqbal',8,13,'03442486885'],
+  [19,'Aban Afzal',7,12,'03460275698'],
+  [20,'Nahyan Khushwali',3,8,'03429033206'],
+  [21,'Arham Karim',3,8,'03440022986'],
+  [22,'Abrish Noor Hussain',5,10,'03333668129'],
+  [23,'Aryan Ali',5,10,'03443596284'],
+  [24,'Khayas Rahim',5,10,'03219230755'],
+  [25,'Mohommad Hamza',5,10,'03232878115'],
+  [26,'Sayhan Shehzad',1,6,''],
+  [27,'Faisal Morwat',8,14,'03268924778'],
+  [28,'Sohail Morwat',4,8,'03268924778'],
+  [29,'Abiya Karim',5,11,'03440022986'],
+  [30,'Maxin Baig',5,10,''],
+  [31,'Muhtashim Ali',5,10,'03152277363'],
+  [32,'Sultan Ali',5,10,'03332333001'],
+  [33,'Sinan Ashiq Ali',5,10,'03343136566']
+];
+const SEED_RECORDS = () => SEED.map(r => ({number:r[0], name:r[1], cls:r[2], age:r[3], phone:r[4], createdAt:0}));
+
+/* Default admin credential — stored ONLY as a salted, iterated SHA-256 hash (never plain text).
+   The admin can change it from the dashboard ("Change password"). */
+const DEFAULT_ADMIN = {"salt":"87e1d21b15fbc5091bafb7708697bcab","hash":"c59d2c1a5d65c0e89dfdbe5d480ada62bac5801758db49cd651a03af16250755","iter":30000};
+
+/* =====================================================================
+   Tiny helpers
+   ===================================================================== */
+const $  = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function animateNumber(el, to, dur=900, prefix=''){
+  if (!el) return;
+  const from = Number(el.dataset.v || 0);
+  el.dataset.v = to;
+  cancelAnimationFrame(el._raf);
+  if (REDUCED || from === to){ el.textContent = prefix + to; return; }
+  const t0 = performance.now();
+  const step = t => {
+    const k = Math.min(1, (t - t0) / dur);
+    const e = 1 - Math.pow(1 - k, 3);
+    el.textContent = prefix + Math.round(from + (to - from) * e);
+    if (k < 1) el._raf = requestAnimationFrame(step);
+  };
+  el._raf = requestAnimationFrame(step);
+}
+function toast(msg, type='ok', ms=3200){
+  const box = $('#toasts');
+  const t = document.createElement('div');
+  t.className = 'toast ' + type; t.textContent = msg;
+  box.appendChild(t);
+  setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 380); }, ms);
+}
+
+/* =====================================================================
+   SHA-256 (pure JS — works on every page type incl. file:// and http://)
+   ===================================================================== */
+const SHA_K = new Uint32Array([
+ 0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+ 0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+ 0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+ 0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+ 0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+ 0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+ 0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+ 0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+function sha256(msg){
+  const l = msg.length, nb = ((l + 9 + 63) >> 6) << 6;
+  const buf = new Uint8Array(nb); buf.set(msg); buf[l] = 0x80;
+  const dv = new DataView(buf.buffer);
+  dv.setUint32(nb - 8, Math.floor(l / 0x20000000));
+  dv.setUint32(nb - 4, (l << 3) >>> 0);
+  let h0=0x6a09e667,h1=0xbb67ae85,h2=0x3c6ef372,h3=0xa54ff53a,h4=0x510e527f,h5=0x9b05688c,h6=0x1f83d9ab,h7=0x5be0cd19;
+  const w = new Uint32Array(64);
+  for (let i = 0; i < nb; i += 64){
+    for (let t = 0; t < 16; t++) w[t] = dv.getUint32(i + t * 4);
+    for (let t = 16; t < 64; t++){
+      const a = w[t-15], b = w[t-2];
+      const s0 = ((a>>>7)|(a<<25)) ^ ((a>>>18)|(a<<14)) ^ (a>>>3);
+      const s1 = ((b>>>17)|(b<<15)) ^ ((b>>>19)|(b<<13)) ^ (b>>>10);
+      w[t] = (w[t-16] + s0 + w[t-7] + s1) >>> 0;
+    }
+    let a=h0,b=h1,c=h2,d=h3,e=h4,f=h5,g=h6,h=h7;
+    for (let t = 0; t < 64; t++){
+      const S1 = ((e>>>6)|(e<<26)) ^ ((e>>>11)|(e<<21)) ^ ((e>>>25)|(e<<7));
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (h + S1 + ch + SHA_K[t] + w[t]) >>> 0;
+      const S0 = ((a>>>2)|(a<<30)) ^ ((a>>>13)|(a<<19)) ^ ((a>>>22)|(a<<10));
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) >>> 0;
+      h=g; g=f; f=e; e=(d + t1)>>>0; d=c; c=b; b=a; a=(t1 + t2)>>>0;
+    }
+    h0=(h0+a)>>>0; h1=(h1+b)>>>0; h2=(h2+c)>>>0; h3=(h3+d)>>>0; h4=(h4+e)>>>0; h5=(h5+f)>>>0; h6=(h6+g)>>>0; h7=(h7+h)>>>0;
+  }
+  const out = new Uint8Array(32), od = new DataView(out.buffer);
+  [h0,h1,h2,h3,h4,h5,h6,h7].forEach((v,i) => od.setUint32(i*4, v));
+  return out;
+}
+const TE = new TextEncoder();
+const toHex = u8 => Array.from(u8, b => b.toString(16).padStart(2,'0')).join('');
+function hashPassword(pw, salt, iter){
+  const s = TE.encode(salt);
+  let h = sha256(TE.encode(salt + ':' + pw));
+  for (let i = 0; i < iter; i++){
+    const b = new Uint8Array(h.length + s.length); b.set(h); b.set(s, h.length); h = sha256(b);
+  }
+  return toHex(h);
+}
+function randomHex(n){
+  const a = new Uint8Array(n);
+  (window.crypto || window.msCrypto).getRandomValues(a);
+  return toHex(a);
+}
+
+/* =====================================================================
+   DATA LAYER  —  one interface, two interchangeable stores
+     store.init()            → Promise
+     store.subscribe(cb)     → cb({list, last}) now and on every change
+     store.register(data)    → Promise<record>   (assigns the permanent number)
+     store.remove(number)    → Promise
+     store.getAdminAuth()    → Promise<{salt,hash,iter}|null>
+     store.setAdminAuth(a)   → Promise
+   A record: {number, name, firstName?, fatherName?, cls, age, phone, createdAt}
+   (`name` is always the full display name; the 33 pre-loaded records only have `name`.)
+   ===================================================================== */
+const sortList = l => l.slice().sort((a,b) => a.number - b.number);
+const makeRecord = (n, d) => ({number:n, name:d.name, firstName:d.firstName, fatherName:d.fatherName, cls:d.cls, age:d.age, phone:d.phone, createdAt:Date.now()});
+
+/* ---------- LocalStore: browser localStorage (offline mode) ---------- */
+class LocalStore {
+  constructor(){
+    this.KEY = 'gnrec_manzilein_data_v1';
+    this.AUTH = 'gnrec_manzilein_admin_v1';
+    this.listeners = new Set();
+    this.memOnly = false; this.mem = null; this.memAuth = null;
+    this.persistent = true; this.mode = 'local';
+  }
+  async init(){
+    this._get();
+    window.addEventListener('storage', e => { if (e.key === this.KEY) this._emit(); });
+  }
+  _seedState(){ return {participants: SEED_RECORDS(), lastNumber: SEED.length}; }
+  _get(){
+    if (this.memOnly) return this.mem;
+    let raw = null;
+    try { raw = localStorage.getItem(this.KEY); }
+    catch(e){ this.memOnly = true; this.persistent = false; this.mem = this._seedState(); return this.mem; }
+    if (raw){
+      try {
+        const d = JSON.parse(raw);
+        if (d && Array.isArray(d.participants) && typeof d.lastNumber === 'number') return d;
+      } catch(e){}
+      try { localStorage.setItem(this.KEY + '_corrupt_' + Date.now(), raw); } catch(e){}
+    }
+    const s = this._seedState(); this._set(s); return s;
+  }
+  _set(s){
+    if (this.memOnly){ this.mem = s; return; }
+    try { localStorage.setItem(this.KEY, JSON.stringify(s)); }
+    catch(e){ this.memOnly = true; this.persistent = false; this.mem = s; }
+  }
+  _snap(){
+    const s = this._get();
+    const maxN = s.participants.reduce((m,p) => Math.max(m, p.number), 0);
+    return {list: sortList(s.participants), last: Math.max(s.lastNumber, maxN)};
+  }
+  _emit(){ const sn = this._snap(); this.listeners.forEach(cb => cb(sn)); }
+  subscribe(cb){ this.listeners.add(cb); cb(this._snap()); return () => this.listeners.delete(cb); }
+  async register(d){
+    const s = this._get();
+    const maxN = s.participants.reduce((m,p) => Math.max(m, p.number), 0);
+    const n = Math.max(s.lastNumber, maxN) + 1;           // ever-increasing, never reused
+    const rec = makeRecord(n, d);
+    s.participants.push(rec); s.lastNumber = n;
+    this._set(s); this._emit();
+    return rec;
+  }
+  async remove(number){
+    const s = this._get();
+    s.participants = s.participants.filter(p => p.number !== number);   // lastNumber untouched
+    this._set(s); this._emit();
+  }
+  async getAdminAuth(){
+    try { const r = this.memOnly ? this.memAuth : localStorage.getItem(this.AUTH); return r ? (typeof r === 'string' ? JSON.parse(r) : r) : null; }
+    catch(e){ return this.memAuth; }
+  }
+  async setAdminAuth(a){
+    this.memAuth = a;
+    try { localStorage.setItem(this.AUTH, JSON.stringify(a)); } catch(e){}
+  }
+}
+
+/* ---------- FirestoreStore: shared across all devices ----------
+   Collections:  participants/{p00001…}   meta/counter {last}   meta/admin {salt,hash,iter}
+   Number assignment uses a Firestore transaction → two people registering at the
+   same moment can never receive the same number. */
+class FirestoreStore {
+  constructor(cfg){
+    this.cfg = cfg; this.listeners = new Set(); this.persistent = true; this.mode = 'firebase';
+    this.list = []; this.last = 0; this.F = null; this.db = null;
+  }
+  async init(){
+    const base = 'https://www.gstatic.com/firebasejs/' + FIREBASE_SDK_VERSION + '/';
+    const [app, fs] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-firestore.js')]);
+    this.F = fs;
+    const a = app.initializeApp(this.cfg);
+    try {
+      this.db = fs.initializeFirestore(a, {localCache: fs.persistentLocalCache({tabManager: fs.persistentMultipleTabManager()})});
+    } catch(e){ this.db = fs.getFirestore(a); }
+    await this._ensureSeeded();
+    const F = this.F;
+    F.onSnapshot(F.collection(this.db, 'participants'), snap => {
+      this.list = sortList(snap.docs.map(d => d.data()));
+      this._emit();
+    }, err => console.error('participants listener', err));
+    F.onSnapshot(F.doc(this.db, 'meta', 'counter'), d => {
+      this.last = d.exists() ? (d.data().last || 0) : 0; this._emit();
+    }, err => console.error('counter listener', err));
+    for (let i = 0; i < 100 && !this.list.length && !this.last; i++) await sleep(50);
+  }
+  _id(n){ return 'p' + String(n).padStart(5, '0'); }
+  async _ensureSeeded(){
+    const F = this.F, db = this.db, cref = F.doc(db, 'meta', 'counter');
+    const snap = await F.getDoc(cref);
+    if (snap.exists()) return;
+    await F.runTransaction(db, async tx => {
+      const again = await tx.get(cref);
+      if (again.exists()) return;
+      SEED_RECORDS().forEach(r => tx.set(F.doc(db, 'participants', this._id(r.number)), r));
+      tx.set(cref, {last: SEED.length});
+    });
+  }
+  _snap(){
+    const maxN = this.list.reduce((m,p) => Math.max(m, p.number), 0);
+    return {list: this.list, last: Math.max(this.last, maxN)};
+  }
+  _emit(){ const sn = this._snap(); this.listeners.forEach(cb => cb(sn)); }
+  subscribe(cb){ this.listeners.add(cb); cb(this._snap()); return () => this.listeners.delete(cb); }
+  async register(d){
+    const F = this.F, db = this.db, cref = F.doc(db, 'meta', 'counter');
+    return F.runTransaction(db, async tx => {
+      const c = await tx.get(cref);
+      const n = (c.exists() ? (c.data().last || 0) : SEED.length) + 1;
+      const rec = makeRecord(n, d);
+      tx.set(F.doc(db, 'participants', this._id(n)), rec);
+      tx.set(cref, {last: n});
+      return rec;
+    });
+  }
+  async remove(number){
+    await this.F.deleteDoc(this.F.doc(this.db, 'participants', this._id(number)));   // counter untouched
+  }
+  async getAdminAuth(){
+    const d = await this.F.getDoc(this.F.doc(this.db, 'meta', 'admin'));
+    return d.exists() ? d.data() : null;
+  }
+  async setAdminAuth(a){ await this.F.setDoc(this.F.doc(this.db, 'meta', 'admin'), a); }
+}
+
+const store = USE_FIREBASE ? new FirestoreStore(FIREBASE_CONFIG) : new LocalStore();
+
+/* =====================================================================
+   Validation (every field is required) + duplicate detection
+   ===================================================================== */
+function checkName(raw, label){
+  const v = (raw || '').replace(/\s+/g, ' ').trim();
+  if (!v) return {err: 'Please enter the ' + label + '.'};
+  if ((v.match(/\p{L}/gu) || []).length < 2) return {err: 'That ' + label + ' looks too short.'};
+  if (!/^[\p{L}][\p{L}\p{M} .'’-]*$/u.test(v)) return {err: 'Please use letters only for the ' + label + '.'};
+  if (v.length > 40) return {err: 'That ' + label + ' is too long.'};
+  // tidy capitalisation only when typed all-lower / all-upper (keeps mixed-case like "McDonald" or "Sinan.M")
+  const tidy = v.split(' ').map(w => (w === w.toLowerCase() || w === w.toUpperCase())
+      ? w.toLowerCase().replace(/(^|[-'’.])(\p{L})/gu, (m, s, c) => s + c.toUpperCase()) : w).join(' ');
+  return {val: tidy};
+}
+function validate(v){
+  const e = {};
+  const f = checkName(v.first, 'first name');   if (f.err) e.first = f.err;
+  const fa = checkName(v.father, 'father’s name'); if (fa.err) e.father = fa.err;
+
+  const cls = parseInt(v.cls, 10);
+  if (!v.cls || !(cls >= 1 && cls <= 8)) e.cls = 'Please choose the class (1 to 8).';
+
+  const ageStr = (v.age || '').trim();
+  let age = NaN;
+  if (!ageStr) e.age = 'Please enter the age.';
+  else if (!/^\d{1,2}$/.test(ageStr)) e.age = 'Age must be a whole number, like 10.';
+  else { age = parseInt(ageStr, 10); if (age < 4 || age > 18) e.age = 'Please enter an age between 4 and 18.'; }
+
+  let phone = '';
+  const raw = (v.phone || '').replace(/[\s-]/g, '');
+  if (!raw) e.phone = 'Please enter a phone number.';
+  else if (/^0\d{10}$/.test(raw)) phone = raw;
+  else if (/^(\+92|0092|92)\d{10}$/.test(raw)) phone = '0' + raw.replace(/^(\+92|0092|92)/, '');
+  else e.phone = 'Please enter an 11-digit number like 03001234567.';
+
+  const firstName = f.val || '', fatherName = fa.val || '';
+  return {errors: e, clean: {firstName, fatherName, name: (firstName + ' ' + fatherName).trim(), cls, age, phone}};
+}
+const normName = s => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+function findDuplicates(clean){
+  const n = normName(clean.name);
+  return state.list.filter(p => p.cls === clean.cls && normName(p.name) === n);
+}
+const dupSig = c => [normName(c.name), c.cls, c.age, c.phone].join('|');
+
+/* =====================================================================
+   App state / session
+   ===================================================================== */
+const state = {list: [], last: 0, query: '', view: '', auth: null};
+const SESSION_KEY = 'gnrec_manzilein_admin_session';
+const app = $('#app');
+
+function sessionToken(){ return state.auth ? state.auth.hash.slice(0, 32) : ''; }
+function isAdmin(){
+  try { return !!state.auth && localStorage.getItem(SESSION_KEY) === sessionToken(); } catch(e){ return false; }
+}
+function setSession(on){
+  try { on ? localStorage.setItem(SESSION_KEY, sessionToken()) : localStorage.removeItem(SESSION_KEY); } catch(e){}
+}
+
+/* =====================================================================
+   Shared UI pieces
+   ===================================================================== */
+const THEME_KEY = 'gnrec_manzilein_theme';
+const curTheme = () => document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+function themeBtn(){
+  return `<button class="pill-link" type="button" data-theme-toggle aria-label="Switch between light and dark theme"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg><span class="tt">${curTheme() === 'dark' ? 'Light mode' : 'Dark mode'}</span></button>`;
+}
+function setTheme(t){
+  document.documentElement.setAttribute('data-theme', t);
+  try { localStorage.setItem(THEME_KEY, t); } catch(e){}
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', t === 'dark' ? '#0a1636' : '#f3f6fc');
+  $$('[data-theme-toggle] .tt').forEach(el => { el.textContent = t === 'dark' ? 'Light mode' : 'Dark mode'; });
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-theme-toggle]')) setTheme(curTheme() === 'dark' ? 'light' : 'dark'); });
+
+const mark = (cls='') => `<div class="mark ${cls}" aria-hidden="true">GN</div>`;
+const ICON = {
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+  trash: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>',
+  eye: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  x: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+};
+
+/* Form fields (shared by public form and the admin "Add participant" dialog) */
+function fieldsHTML(p){
+  let chips = '';
+  for (let i = 1; i <= 8; i++) chips += `<label class="chip"><input type="radio" name="${p}cls" value="${i}"><span><b>${i}</b></span></label>`;
+  return `
+  <div class="row2">
+    <div class="field" data-f="first">
+      <label for="${p}first">First Name <em>*</em></label>
+      <div class="control"><input id="${p}first" type="text" autocomplete="off" autocapitalize="words" maxlength="40" placeholder="e.g. Ayesha"></div>
+      <p class="err" role="alert"></p>
+    </div>
+    <div class="field" data-f="father">
+      <label for="${p}father">Father Name <em>*</em></label>
+      <div class="control"><input id="${p}father" type="text" autocomplete="off" autocapitalize="words" maxlength="40" placeholder="e.g. Khan"></div>
+      <p class="err" role="alert"></p>
+    </div>
+  </div>
+  <div class="field" data-f="cls">
+    <span class="lbl">Class <em>*</em></span>
+    <div class="chips" role="radiogroup" aria-label="Class">${chips}</div>
+    <p class="err" role="alert"></p>
+  </div>
+  <div class="field" data-f="age">
+    <label for="${p}age">Age <em>*</em></label>
+    <div class="control"><input id="${p}age" type="text" inputmode="numeric" autocomplete="off" maxlength="2" placeholder="e.g. 10"></div>
+    <p class="err" role="alert"></p>
+  </div>
+  <div class="field" data-f="phone">
+    <label for="${p}phone">Phone Number <em>*</em></label>
+    <div class="control"><input id="${p}phone" type="tel" inputmode="tel" autocomplete="off" maxlength="18" placeholder="03XX XXXXXXX"></div>
+    <p class="err" role="alert"></p>
+  </div>`;
+}
+function readFields(root, p){
+  const c = root.querySelector(`input[name="${p}cls"]:checked`);
+  return {first: root.querySelector('#'+p+'first').value, father: root.querySelector('#'+p+'father').value,
+          cls: c ? c.value : '', age: root.querySelector('#'+p+'age').value, phone: root.querySelector('#'+p+'phone').value};
+}
+function showFieldErrors(root, errors){
+  let first = null;
+  $$('.field[data-f]', root).forEach(f => {
+    const msg = errors[f.dataset.f];
+    f.classList.toggle('invalid', !!msg);
+    f.querySelector('.err').textContent = msg || '';
+    if (msg && !first) first = f;
+  });
+  if (first){
+    const inp = first.querySelector('input[type=text],input[type=tel],input[type=password]');
+    if (inp) inp.focus({preventScroll:true});
+    first.scrollIntoView({block:'center', behavior: REDUCED ? 'auto' : 'smooth'});
+  }
+  return !!first;
+}
+function wireFieldClear(root, onChange){
+  root.addEventListener('input', e => { const f = e.target.closest('.field'); if (f) f.classList.remove('invalid'); onChange && onChange(); });
+  root.addEventListener('change', e => { const f = e.target.closest('.field'); if (f) f.classList.remove('invalid'); onChange && onChange(); });
+}
+function dupBoxHTML(dups, clean){
+  const items = dups.map(p => `<li><b>#${p.number}</b> ${esc(p.name)} — Class ${p.cls}, Age ${p.age}${p.phone ? ', ' + esc(p.phone) : ''}</li>`).join('');
+  const samePhone = clean.phone && dups.some(p => p.phone === clean.phone);
+  return `<h4>Same name found in Class ${clean.cls}</h4>
+    <p>${dups.length === 1 ? 'A student with this name is' : 'Students with this name are'} already registered in this class${samePhone ? ' (with the same phone number)' : ''}:</p>
+    <ul>${items}</ul>
+    <p>If this is a <b>different student</b> who happens to share the name, you can continue.</p>`;
+}
+
+/* ---------- modal ---------- */
+let modalClose = null;
+function openModal(html, setup){
+  if (modalClose) modalClose(true);
+  const mb = document.createElement('div');
+  mb.className = 'mb'; mb.innerHTML = `<div class="modal" role="dialog" aria-modal="true">${html}</div>`;
+  document.body.appendChild(mb);
+  document.body.classList.add('noscroll');
+  requestAnimationFrame(() => mb.classList.add('show'));
+  const prevFocus = document.activeElement;
+  const close = instant => {
+    document.removeEventListener('keydown', onKey);
+    mb.classList.remove('show');
+    document.body.classList.toggle('noscroll', !!$('.congrats'));
+    modalClose = null;
+    setTimeout(() => mb.remove(), instant ? 0 : 300);
+    if (prevFocus && prevFocus.focus) try { prevFocus.focus({preventScroll:true}); } catch(e){}
+  };
+  const onKey = e => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', onKey);
+  mb.addEventListener('mousedown', e => { if (e.target === mb) close(); });
+  modalClose = close;
+  setup && setup(mb.firstElementChild, close);
+  const first = mb.querySelector('input[type=text],input[type=password],button.btn-solid');
+  if (first) setTimeout(() => { try { first.focus({preventScroll:true}); } catch(e){} }, 120);
+  return close;
+}
+
+/* =====================================================================
+   Congratulations screen
+   ===================================================================== */
+function closeCongrats(instant){
+  const el = $('.congrats'); if (!el) return Promise.resolve();
+  try { sessionStorage.removeItem('gnrec_last'); } catch(e){}
+  document.body.classList.toggle('noscroll', !!$('.mb'));
+  if (instant){ el.remove(); return Promise.resolve(); }
+  el.classList.add('out');
+  return sleep(380).then(() => el.remove());
+}
+function showCongrats(p){
+  closeCongrats(true);
+  try { sessionStorage.setItem('gnrec_last', JSON.stringify(p)); } catch(e){}
+  const el = document.createElement('section');
+  el.className = 'congrats';
+  el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'cgTitle');
+  el.innerHTML = `
+    <div class="cg-inner">
+      <p class="cg-eyebrow cg-stagger" style="--d:.1s">Registration complete</p>
+      <h2 class="cg-title cg-stagger" id="cgTitle" style="--d:.2s">Congratulations!</h2>
+      <p class="cg-name cg-stagger" style="--d:.3s">${esc(p.name)}</p>
+      <div class="cg-badge">
+        <span class="sr">Participant #${p.number}</span>
+        <span class="cg-label cg-stagger" style="--d:.4s" aria-hidden="true">Participant</span>
+        <span class="cg-num" id="cgNum" aria-hidden="true">#0</span>
+        <span class="cg-line"></span>
+      </div>
+      <p class="cg-meta cg-stagger" style="--d:.9s">Class ${p.cls} · Age ${p.age}</p>
+      <p class="cg-note cg-stagger" style="--d:1s">You’re registered for the <b>GNREC MANZILEIN — Sports Morning</b>. Please remember your Participant Number — you’ll need it on the day.</p>
+      <div class="cg-actions cg-stagger" style="--d:1.1s">
+        <button class="btn-register" id="cgAgain" type="button"><span>Register another student</span></button>
+      </div>
+    </div>`;
+  document.body.appendChild(el);
+  document.body.classList.add('noscroll');
+  el.scrollTop = 0;
+  setTimeout(() => animateNumber($('#cgNum', el), p.number, 1200, '#'), 400);
+  $('#cgAgain', el).addEventListener('click', async () => {
+    await closeCongrats();
+    const n = $('#rfirst'); if (n){ n.focus({preventScroll:true}); window.scrollTo({top:0, behavior: REDUCED ? 'auto' : 'smooth'}); }
+  });
+  setTimeout(() => { const b = $('#cgAgain', el); b && b.focus({preventScroll:true}); }, 900);
+}
+
+/* =====================================================================
+   VIEW: public registration
+   ===================================================================== */
+function viewRegister(){
+  state.view = 'register';
+  const admin = isAdmin();
+  app.innerHTML = `
+  <main class="wrap fade-in">
+    <div class="topbar"><span class="spacer"></span>${admin ? '<a class="pill-link" href="#admin">Admin dashboard</a>' : ''}${themeBtn()}</div>
+    <header class="hero">
+      <div class="rise" style="--d:.05s">${mark()}<div class="institute">Gulshan-e-Noor</div></div>
+      <div class="eyebrow rise" style="--d:.12s"><b></b>Free Entry · Classes 1–8</div>
+      <h1 class="title rise" style="--d:.2s">GNREC MANZILEIN</h1>
+      <h2 class="subtitle rise" style="--d:.3s">Sports Morning</h2>
+      <div><div class="count-pill rise" style="--d:.42s"><span class="live-dot"></span><span><b id="heroCount" data-v="0">0</b> participants registered</span></div></div>
+    </header>
+    <section class="card form-card rise" id="formCard" style="--d:.5s">
+      <h3 class="card-title">Register now</h3>
+      <p class="card-sub">All fields are required. It takes less than a minute.</p>
+      <form id="regForm" novalidate autocomplete="off">
+        <div class="form-error" id="formError" role="alert"></div>
+        ${fieldsHTML('r')}
+        <div class="dup" id="dupBox" role="alert"></div>
+        <button class="btn-register" id="regBtn" type="submit"><span class="spin"></span><span id="regLabel">Register</span></button>
+        <p class="fine">Registration is completely free.</p>
+      </form>
+    </section>
+    <p class="foot rise" style="--d:.7s">${admin ? '' : '<a href="#admin">Admin</a> · '}GNREC MANZILEIN · Sports Morning</p>
+  </main>`;
+  const form = $('#regForm'), dupBox = $('#dupBox'), btn = $('#regBtn');
+  let confirmedSig = null;
+  wireFieldClear(form, () => { dupBox.classList.remove('show'); confirmedSig = null; $('#formError').classList.remove('show'); });
+
+  async function submit(){
+    $('#formError').classList.remove('show');
+    const {errors, clean} = validate(readFields(form, 'r'));
+    if (showFieldErrors(form, errors)){ const c = $('#formCard'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); return; }
+    const dups = findDuplicates(clean);
+    if (dups.length && confirmedSig !== dupSig(clean)){
+      dupBox.innerHTML = dupBoxHTML(dups, clean) + `<div class="row-btns"><button type="button" class="btn-ghost" id="dupEdit">Let me check again</button><button type="button" class="btn-solid" id="dupGo">Different student — register</button></div>`;
+      dupBox.classList.remove('show'); void dupBox.offsetWidth; dupBox.classList.add('show');
+      dupBox.scrollIntoView({block:'center', behavior: REDUCED ? 'auto' : 'smooth'});
+      $('#dupEdit').onclick = () => { dupBox.classList.remove('show'); $('#rfirst').focus(); };
+      $('#dupGo').onclick = () => { confirmedSig = dupSig(clean); dupBox.classList.remove('show'); submit(); };
+      return;
+    }
+    btn.disabled = true; btn.classList.add('loading'); $('#regLabel').textContent = 'Registering…';
+    try {
+      const [rec] = await Promise.all([store.register(clean), sleep(450)]);
+      form.reset(); $$('.field', form).forEach(f => f.classList.remove('invalid')); confirmedSig = null; dupBox.classList.remove('show');
+      showCongrats(rec);
+    } catch(err){
+      console.error(err);
+      const fe = $('#formError');
+      fe.textContent = 'Sorry — we couldn’t save your registration. Please check your internet connection and try again.';
+      fe.classList.add('show');
+    } finally {
+      btn.disabled = false; btn.classList.remove('loading'); $('#regLabel').textContent = 'Register';
+    }
+  }
+  form.addEventListener('submit', e => { e.preventDefault(); if (!btn.disabled) submit(); });
+  onData();
+  try {                                   // restore the celebration after an accidental refresh
+    const last = sessionStorage.getItem('gnrec_last');
+    if (last) showCongrats(JSON.parse(last));
+  } catch(e){}
+}
+
+/* =====================================================================
+   VIEW: admin login
+   ===================================================================== */
+let failCount = 0, lockUntil = 0;
+function viewLogin(){
+  state.view = 'login';
+  app.innerHTML = `
+  <main class="wrap fade-in">
+    <div class="topbar"><a class="pill-link" href="#register">← Registration</a>${themeBtn()}</div>
+    <section class="card login-card rise" style="--d:.1s">
+      ${mark()}
+      <h3 class="card-title">Admin access</h3>
+      <p class="card-sub">Enter the admin password. You’ll stay signed in on this device until you log out.</p>
+      <form id="loginForm" novalidate>
+        <div class="field" style="text-align:left">
+          <label for="lpw">Password</label>
+          <div class="control with-btn"><input id="lpw" type="password" autocomplete="current-password" placeholder="Admin password"><button type="button" class="eye" id="eye" aria-label="Show password">${ICON.eye}</button></div>
+          <p class="err" role="alert"></p>
+        </div>
+        <button class="btn-register" id="loginBtn" type="submit" style="height:58px;font-size:1rem"><span class="spin"></span><span id="loginLabel">Unlock</span></button>
+      </form>
+    </section>
+  </main>`;
+  const form = $('#loginForm'), field = $('.field', form), pw = $('#lpw');
+  $('#eye').onclick = () => { pw.type = pw.type === 'password' ? 'text' : 'password'; pw.focus(); };
+  pw.addEventListener('input', () => field.classList.remove('invalid'));
+  setTimeout(() => pw.focus({preventScroll:true}), 350);
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const bad = msg => { field.classList.add('invalid'); $('.err', field).textContent = msg; const c = $('.login-card'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); };
+    if (Date.now() < lockUntil){ bad('Too many tries. Please wait ' + Math.ceil((lockUntil - Date.now()) / 1000) + ' seconds.'); return; }
+    if (!pw.value){ bad('Please enter the password.'); return; }
+    const btn = $('#loginBtn'); btn.disabled = true; btn.classList.add('loading'); $('#loginLabel').textContent = 'Checking…';
+    await sleep(350);
+    const a = state.auth;
+    const ok = hashPassword(pw.value, a.salt, a.iter || 30000) === a.hash;
+    btn.disabled = false; btn.classList.remove('loading'); $('#loginLabel').textContent = 'Unlock';
+    if (ok){ failCount = 0; setSession(true); toast('Signed in'); route(); }
+    else {
+      failCount++; if (failCount >= 5){ lockUntil = Date.now() + 30000; failCount = 0; }
+      bad('That password isn’t right. Please try again.'); pw.select();
+    }
+  });
+}
+
+/* =====================================================================
+   VIEW: admin dashboard
+   ===================================================================== */
+function viewAdmin(){
+  state.view = 'admin';
+  const modeBadge = store.mode === 'firebase'
+    ? '<span class="badge live"><i></i><span>Live sync · Firebase</span></span>'
+    : '<span class="badge"><i></i><span>Offline mode · saved on this device</span></span>';
+  app.innerHTML = `
+  <main class="wrap wide fade-in">
+    <div class="admin-head rise">
+      <div class="admin-brand">${mark('sm')}<div><h1>GNREC MANZILEIN</h1><p>Gulshan-e-Noor · Admin</p></div></div>
+      <div class="admin-actions">${modeBadge}
+        <a class="pill-link" href="#register">Registration form</a>
+        ${themeBtn()}
+        <button class="pill-link" id="btnPw" type="button">Change password</button>
+        <button class="pill-link" id="btnOut" type="button">Logout</button>
+      </div>
+    </div>
+    <section class="stats">
+      <div class="card tile rise" style="--d:.08s"><div class="k">Total participants</div><div class="v" id="statTotal" data-v="0">0</div><div class="s">Live count</div></div>
+      <div class="card tile rise" style="--d:.14s"><div class="k">Next participant number</div><div class="v acc" id="statNext" data-v="0">#0</div><div class="s">Numbers are permanent &amp; never reused</div></div>
+      <div class="card breakdown rise" style="--d:.2s"><div class="k">Participants by class</div><div class="bars" id="bars"></div></div>
+    </section>
+    <section class="card toolbar rise" style="--d:.26s">
+      <div class="search"><div class="control">${ICON.search}<input id="q" type="text" autocomplete="off" placeholder="Search by name or phone…" aria-label="Search participants"></div><button class="clear" id="qClear" type="button" aria-label="Clear search">${ICON.x}</button></div>
+      <div class="tb-btns"><button class="btn-solid" id="btnAdd" type="button">Add participant</button><button class="btn-ghost" id="btnCsv" type="button">Export CSV</button></div>
+    </section>
+    <section class="card list rise" style="--d:.32s">
+      <div class="list-meta"><span id="listCount"></span><span>Newest numbers at the bottom</span></div>
+      <div class="list-head"><span>No.</span><span>Name</span><span>Class</span><span>Age</span><span>Phone</span><span></span></div>
+      <div id="rows"></div>
+      <div class="empty" id="empty"><b>No participants found</b>Try a different name or phone number.</div>
+    </section>
+  </main>`;
+  $('#btnOut').onclick = () => { setSession(false); toast('Logged out'); location.hash = ''; route(); };
+  $('#btnPw').onclick = openPasswordModal;
+  $('#btnAdd').onclick = openAddModal;
+  $('#btnCsv').onclick = exportCSV;
+  const q = $('#q'), clr = $('#qClear');
+  q.value = state.query; clr.classList.toggle('show', !!state.query);
+  let tick = 0;
+  q.addEventListener('input', () => {
+    state.query = q.value; clr.classList.toggle('show', !!q.value);
+    cancelAnimationFrame(tick); tick = requestAnimationFrame(() => renderRows(false));
+  });
+  clr.onclick = () => { q.value = ''; state.query = ''; clr.classList.remove('show'); renderRows(false); q.focus(); };
+  $('#rows').addEventListener('click', e => {
+    const b = e.target.closest('[data-del]'); if (!b) return;
+    openRemoveModal(parseInt(b.dataset.del, 10));
+  });
+  renderAdminData(true);
+}
+function hl(text, q){
+  if (!q) return esc(text);
+  const i = text.toLowerCase().indexOf(q);
+  if (i < 0) return esc(text);
+  return esc(text.slice(0, i)) + '<mark>' + esc(text.slice(i, i + q.length)) + '</mark>' + esc(text.slice(i + q.length));
+}
+function filtered(){
+  const q = state.query.trim().toLowerCase();       // case-insensitive: caps never matter
+  if (!q) return {q, res: state.list};
+  const qd = q.replace(/\D/g, ''), numq = q.replace(/^#/, '');
+  const res = state.list.filter(p =>
+    p.name.toLowerCase().includes(q) ||
+    (qd.length >= 3 && (p.phone || '').replace(/\D/g, '').includes(qd)) ||
+    (/^\d+$/.test(numq) && String(p.number) === numq));
+  return {q, res};
+}
+function renderRows(animate){
+  const rows = $('#rows'); if (!rows) return;
+  const {q, res} = filtered();
+  const nameQ = q.replace(/^#/, '');
+  rows.innerHTML = res.map((p, i) => `
+    <div class="row${animate && i < 24 ? ' in' : ''}" style="--i:${i}">
+      <span class="c-num"><b>#${p.number}</b></span>
+      <span class="c-name">${hl(p.name, nameQ)}</span>
+      <span class="meta">
+        <span class="c-cls" data-l="Class">${p.cls}</span>
+        <span class="c-age" data-l="Age">${p.age}</span>
+        <span class="c-phone" data-l="Phone">${p.phone ? esc(p.phone) : '<i class="none">—</i>'}</span>
+      </span>
+      <button class="icon-btn" data-del="${p.number}" aria-label="Remove ${esc(p.name)}" title="Remove">${ICON.trash}</button>
+    </div>`).join('');
+  $('#empty').classList.toggle('show', res.length === 0);
+  $('#listCount').textContent = q ? `Showing ${res.length} of ${state.list.length}` : `All ${state.list.length} participants`;
+}
+function renderAdminData(first){
+  if (state.view !== 'admin') return;
+  animateNumber($('#statTotal'), state.list.length, first ? 1200 : 600);
+  animateNumber($('#statNext'), state.last + 1, first ? 1200 : 600, '#');
+  const counts = Array.from({length: 8}, (_, i) => state.list.filter(p => p.cls === i + 1).length);
+  const max = Math.max(1, ...counts);
+  const bars = $('#bars');
+  if (!bars.children.length){
+    bars.innerHTML = counts.map((c, i) => `<div class="bar-row"><span>Class ${i + 1}</span><div class="bar"><i></i></div><b>0</b></div>`).join('');
+  }
+  $$('.bar-row', bars).forEach((r, i) => {
+    r.querySelector('b').textContent = counts[i];
+    const bar = r.querySelector('i');
+    requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transform = 'scaleX(' + (counts[i] / max) + ')'; }));
+  });
+  renderRows(first);
+}
+
+/* ---------- admin dialogs ---------- */
+function openRemoveModal(number){
+  const p = state.list.find(x => x.number === number); if (!p) return;
+  openModal(`<h3>Remove participant?</h3>
+    <p class="m-sub"><b>#${p.number} ${esc(p.name)}</b> (Class ${p.cls}, Age ${p.age}) will be removed. Number #${p.number} is retired and will <b>never</b> be given to anyone else.</p>
+    <div class="m-actions"><button class="btn-ghost" id="mNo" type="button">Cancel</button><button class="btn-solid red" id="mYes" type="button">Yes, remove</button></div>`,
+  (m, close) => {
+    $('#mNo', m).onclick = () => close();
+    $('#mYes', m).onclick = async () => {
+      try { await store.remove(number); toast('Removed #' + number + ' ' + p.name); close(); }
+      catch(e){ console.error(e); toast('Could not remove — please try again', 'bad'); }
+    };
+  });
+}
+function openAddModal(){
+  openModal(`<h3>Add participant</h3><p class="m-sub">They’ll get the next permanent number (#${state.last + 1}). All fields are required.</p>
+    <form id="addForm" novalidate autocomplete="off">
+      ${fieldsHTML('a')}
+      <div class="dup" id="aDup" role="alert"></div>
+      <div class="m-actions"><button class="btn-ghost" id="aCancel" type="button">Cancel</button><button class="btn-solid" id="aSave" type="submit">Add participant</button></div>
+    </form>`,
+  (m, close) => {
+    const form = $('#addForm', m), dupBox = $('#aDup', m), save = $('#aSave', m);
+    let confirmedSig = null;
+    wireFieldClear(form, () => { dupBox.classList.remove('show'); confirmedSig = null; });
+    $('#aCancel', m).onclick = () => close();
+    async function submit(){
+      const {errors, clean} = validate(readFields(form, 'a'));
+      if (showFieldErrors(form, errors)) return;
+      const dups = findDuplicates(clean);
+      if (dups.length && confirmedSig !== dupSig(clean)){
+        dupBox.innerHTML = dupBoxHTML(dups, clean) + `<div class="row-btns"><button type="button" class="btn-ghost" id="aDupEdit">Check again</button><button type="button" class="btn-solid" id="aDupGo">Different student — add</button></div>`;
+        dupBox.classList.remove('show'); void dupBox.offsetWidth; dupBox.classList.add('show');
+        $('#aDupEdit', m).onclick = () => dupBox.classList.remove('show');
+        $('#aDupGo', m).onclick = () => { confirmedSig = dupSig(clean); dupBox.classList.remove('show'); submit(); };
+        return;
+      }
+      save.disabled = true; save.textContent = 'Adding…';
+      try { const rec = await store.register(clean); toast('Added as #' + rec.number + ' — ' + rec.name); close(); }
+      catch(e){ console.error(e); toast('Could not add — please try again', 'bad'); save.disabled = false; save.textContent = 'Add participant'; }
+    }
+    form.addEventListener('submit', e => { e.preventDefault(); if (!save.disabled) submit(); });
+  });
+}
+function openPasswordModal(){
+  openModal(`<h3>Change admin password</h3><p class="m-sub">The new password is saved only as a secure hash.</p>
+    <form id="pwForm" novalidate autocomplete="off">
+      <div class="field" data-f="cur"><label for="pwCur">Current password</label><div class="control"><input id="pwCur" type="password" autocomplete="current-password"></div><p class="err"></p></div>
+      <div class="field" data-f="n1"><label for="pwNew">New password (min 6 characters)</label><div class="control"><input id="pwNew" type="password" autocomplete="new-password"></div><p class="err"></p></div>
+      <div class="field" data-f="n2"><label for="pwNew2">Repeat new password</label><div class="control"><input id="pwNew2" type="password" autocomplete="new-password"></div><p class="err"></p></div>
+      <div class="m-actions"><button class="btn-ghost" id="pCancel" type="button">Cancel</button><button class="btn-solid" id="pSave" type="submit">Save password</button></div>
+    </form>`,
+  (m, close) => {
+    const form = $('#pwForm', m);
+    wireFieldClear(form);
+    $('#pCancel', m).onclick = () => close();
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const cur = $('#pwCur', m).value, n1 = $('#pwNew', m).value, n2 = $('#pwNew2', m).value, err = {};
+      const a = state.auth;
+      if (hashPassword(cur, a.salt, a.iter || 30000) !== a.hash) err.cur = 'That isn’t the current password.';
+      if (n1.length < 6) err.n1 = 'Please use at least 6 characters.';
+      if (n2 !== n1) err.n2 = 'The two passwords don’t match.';
+      if (showFieldErrors(form, err)) return;
+      const salt = randomHex(16), na = {salt, hash: hashPassword(n1, salt, 30000), iter: 30000};
+      try { await store.setAdminAuth(na); state.auth = na; setSession(true); toast('Password updated'); close(); }
+      catch(e2){ console.error(e2); toast('Could not save the new password', 'bad'); }
+    });
+  });
+}
+function exportCSV(){
+  const q = c => '"' + String(c).replace(/"/g, '""') + '"';
+  const lines = ['Participant Number,Name,Class,Age,Phone'];
+  state.list.forEach(p => lines.push([p.number, q(p.name), p.cls, p.age, p.phone ? '="' + p.phone + '"' : ''].join(',')));
+  const blob = new Blob(['﻿' + lines.join('\r\n')], {type: 'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'gnrec-manzilein-participants.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast('CSV downloaded');
+}
+
+/* =====================================================================
+   Data updates + router
+   ===================================================================== */
+function onData(){
+  if (state.view === 'register') animateNumber($('#heroCount'), state.list.length, 1300);
+  else if (state.view === 'admin') renderAdminData(false);
+}
+async function route(){
+  if (modalClose) modalClose(true);
+  closeCongrats(true);
+  try { state.auth = (await store.getAdminAuth()) || DEFAULT_ADMIN; } catch(e){ state.auth = state.auth || DEFAULT_ADMIN; }
+  const h = location.hash.replace('#', '');
+  const admin = isAdmin();
+  window.scrollTo(0, 0);
+  if (h === 'admin' || (h === '' && admin)){
+    if (admin) viewAdmin(); else viewLogin();
+  } else viewRegister();
+}
+addEventListener('hashchange', route);
+
+/* ---------------- boot ---------------- */
+(async function boot(){
+  setTheme(curTheme());
+  try {
+    await store.init();
+    store.subscribe(sn => { state.list = sn.list; state.last = sn.last; onData(); });
+    if (!store.persistent) setTimeout(() => toast('Your browser is blocking storage — data will not be kept after closing this page.', 'bad', 6000), 800);
+    await route();
+  } catch(err){
+    console.error(err);
+    app.innerHTML = `<div class="fatal fade-in"><h2>Can’t connect right now</h2><p>The portal couldn’t reach its server. Please check your internet connection and try again.</p><button class="btn-solid" id="retry" type="button">Try again</button></div>`;
+    $('#retry').onclick = () => location.reload();
+  }
+})();
+</script>
+</body>
+</html>
