@@ -126,6 +126,8 @@ h2.subtitle::after{transform:scaleX(-1)}
 .field.invalid .control::after{opacity:1;border-color:var(--red);box-shadow:0 0 0 4px rgba(229,72,77,.13),0 0 22px rgba(229,72,77,.18)}
 .control input{width:100%;height:54px;padding:0 16px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:1.02rem;outline:none;border-radius:13px}
 .control input::placeholder{color:var(--ph)}
+.control select{width:100%;height:54px;padding:0 44px 0 16px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:1.02rem;font-weight:600;letter-spacing:.04em;outline:none;border-radius:13px;appearance:none;-webkit-appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238a94a6' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center}
+.control select option{color:#16233f;background:#fff}
 .control.with-btn input{padding-right:52px}
 .eye{position:absolute;right:5px;top:5px;width:44px;height:44px;border:0;border-radius:11px;background:transparent;color:var(--mute);display:grid;place-items:center;z-index:2}
 .err{margin:7px 2px 0;font-size:.85rem;color:var(--err);font-weight:400;display:none}
@@ -238,6 +240,7 @@ h2.subtitle::after{transform:scaleX(-1)}
 .c-num b{display:inline-block;padding:4px 11px;border-radius:9px;background:var(--num-bg);color:var(--num-ink);font-weight:600;font-variant-numeric:tabular-nums}
 .c-name{font-weight:500;word-break:break-word}
 .c-name mark{background:var(--hl);color:inherit;border-radius:4px;padding:0 2px}
+.role-tag{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:.68rem;font-weight:700;letter-spacing:.1em;vertical-align:2px;white-space:nowrap}
 .c-phone{font-variant-numeric:tabular-nums;color:var(--ink2);word-break:break-all}
 .none{font-style:normal;color:var(--faint)}
 .meta{display:contents}
@@ -477,7 +480,7 @@ function randomHex(n){
    (`name` is always the full display name; the 33 pre-loaded records only have `name`.)
    ===================================================================== */
 const sortList = l => l.slice().sort((a,b) => a.number - b.number);
-const makeRecord = (n, d) => ({number:n, name:d.name, firstName:d.firstName, fatherName:d.fatherName, cls:d.cls, age:d.age, phone:d.phone, createdAt:Date.now()});
+const makeRecord = (n, d) => ({number:n, name:d.name, firstName:d.firstName, fatherName:d.fatherName, cls:d.cls, age:d.age, phone:d.phone, ...(d.role ? {role:d.role} : {}), createdAt:Date.now()});
 
 /* ---------- LocalStore: browser localStorage (offline mode) ---------- */
 class LocalStore {
@@ -670,19 +673,27 @@ function checkName(raw, label){
       ? w.toLowerCase().replace(/(^|[-'’.])(\p{L})/gu, (m, s, c) => s + c.toUpperCase()) : w).join(' ');
   return {val: tidy};
 }
-function validate(v){
+function validate(v, opts){
+  const mentor = !!(opts && opts.mentor);
+  const clsMax = mentor ? 12 : 8, ageMax = mentor ? 30 : 18;
   const e = {};
   const f = checkName(v.first, 'first name');   if (f.err) e.first = f.err;
   const fa = checkName(v.father, 'father’s name'); if (fa.err) e.father = fa.err;
 
   const cls = parseInt(v.cls, 10);
-  if (!v.cls || !(cls >= 1 && cls <= 8)) e.cls = 'Please choose the class (1 to 8).';
+  if (!v.cls || !(cls >= 1 && cls <= clsMax)) e.cls = 'Please choose the class (1 to ' + clsMax + ').';
 
   const ageStr = (v.age || '').trim();
   let age = NaN;
   if (!ageStr) e.age = 'Please enter the age.';
   else if (!/^\d{1,2}$/.test(ageStr)) e.age = 'Age must be a whole number, like 10.';
-  else { age = parseInt(ageStr, 10); if (age < 4 || age > 18) e.age = 'Please enter an age between 4 and 18.'; }
+  else { age = parseInt(ageStr, 10); if (age < 4 || age > ageMax) e.age = 'Please enter an age between 4 and ' + ageMax + '.'; }
+
+  let role = '';
+  if (mentor){
+    role = (v.role || '').trim().toUpperCase();
+    if (!['MENTOR','HOST','FACILITATOR'].includes(role)) e.role = 'Please select MENTOR, HOST or FACILITATOR.';
+  }
 
   let phone = '';
   const raw = (v.phone || '').replace(/[\s-]/g, '');
@@ -692,7 +703,7 @@ function validate(v){
   else e.phone = 'Please enter an 11-digit number like 03001234567.';
 
   const firstName = f.val || '', fatherName = fa.val || '';
-  return {errors: e, clean: {firstName, fatherName, name: (firstName + ' ' + fatherName).trim(), cls, age, phone}};
+  return {errors: e, clean: {firstName, fatherName, name: (firstName + ' ' + fatherName).trim(), cls, age, phone, ...(mentor ? {role} : {})}};
 }
 const normName = s => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 function findDuplicates(clean){
@@ -745,9 +756,20 @@ const ICON = {
 };
 
 /* Form fields (shared by public form and the admin "Add participant" dialog) */
-function fieldsHTML(p){
+function fieldsHTML(p, opts){
+  const maxClass = (opts && opts.maxClass) || 8;
   let chips = '';
-  for (let i = 1; i <= 8; i++) chips += `<label class="chip"><input type="radio" name="${p}cls" value="${i}"><span><b>${i}</b></span></label>`;
+  for (let i = 1; i <= maxClass; i++) chips += `<label class="chip"><input type="radio" name="${p}cls" value="${i}"><span><b>${i}</b></span></label>`;
+  const roleField = (opts && opts.role) ? `
+  <div class="field" data-f="role">
+    <label for="${p}role">Registering as <em>*</em></label>
+    <div class="control"><select id="${p}role" aria-label="Registering as">
+      <option value="MENTOR" selected>MENTOR</option>
+      <option value="HOST">HOST</option>
+      <option value="FACILITATOR">FACILITATOR</option>
+    </select></div>
+    <p class="err" role="alert"></p>
+  </div>` : '';
   return `
   <div class="row2">
     <div class="field" data-f="first">
@@ -775,12 +797,14 @@ function fieldsHTML(p){
     <label for="${p}phone">Phone Number <em>*</em></label>
     <div class="control"><input id="${p}phone" type="tel" inputmode="tel" autocomplete="off" maxlength="18" placeholder="03XX XXXXXXX"></div>
     <p class="err" role="alert"></p>
-  </div>`;
+  </div>${roleField}`;
 }
 function readFields(root, p){
   const c = root.querySelector(`input[name="${p}cls"]:checked`);
+  const roleEl = root.querySelector('#'+p+'role');
   return {first: root.querySelector('#'+p+'first').value, father: root.querySelector('#'+p+'father').value,
-          cls: c ? c.value : '', age: root.querySelector('#'+p+'age').value, phone: root.querySelector('#'+p+'phone').value};
+          cls: c ? c.value : '', age: root.querySelector('#'+p+'age').value, phone: root.querySelector('#'+p+'phone').value,
+          ...(roleEl ? {role: roleEl.value} : {})};
 }
 function showFieldErrors(root, errors){
   let first = null;
@@ -791,7 +815,7 @@ function showFieldErrors(root, errors){
     if (msg && !first) first = f;
   });
   if (first){
-    const inp = first.querySelector('input[type=text],input[type=tel],input[type=password]');
+    const inp = first.querySelector('input[type=text],input[type=tel],input[type=password],select');
     if (inp) inp.focus({preventScroll:true});
     first.scrollIntoView({block:'center', behavior: REDUCED ? 'auto' : 'smooth'});
   }
@@ -894,6 +918,11 @@ function showCongrats(p){
 
 function showMentorCongrats(m){
   closeCongrats(true);
+  const role = (m.role || 'MENTOR').toUpperCase();
+  const roleLabel = role.charAt(0) + role.slice(1).toLowerCase();
+  const roleNote = role === 'MENTOR'
+    ? 'You’re registered as a <b>MENTOR</b> for the <b>GNREC MANZILEIN — Sports Morning</b>. Please remember your Mentor Number — you’ll need it on the day.'
+    : 'You’re registered as a <b>' + role + '</b> for the <b>GNREC MANZILEIN — Sports Morning</b>. Please remember your number — you’ll need it on the day.';
   const el = document.createElement('section');
   el.className = 'congrats';
   el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'cgTitle');
@@ -903,13 +932,13 @@ function showMentorCongrats(m){
       <h2 class="cg-title cg-stagger" id="cgTitle" style="--d:.2s">Congratulations!</h2>
       <p class="cg-name cg-stagger" style="--d:.3s">${esc(m.name)}</p>
       <div class="cg-badge">
-        <span class="sr">Mentor #${m.number}</span>
-        <span class="cg-label cg-stagger" style="--d:.4s" aria-hidden="true">Mentor</span>
+        <span class="sr">${roleLabel} #${m.number}</span>
+        <span class="cg-label cg-stagger" style="--d:.4s" aria-hidden="true">${roleLabel}</span>
         <span class="cg-num" id="cgNum" aria-hidden="true">#0</span>
         <span class="cg-line"></span>
       </div>
       <p class="cg-meta cg-stagger" style="--d:.9s">Class ${m.cls} · Age ${m.age}</p>
-      <p class="cg-note cg-stagger" style="--d:1s">You’re registered as a <b>MENTOR</b> for the <b>GNREC MANZILEIN — Sports Morning</b>. Please remember your Mentor Number — you’ll need it on the day.</p>
+      <p class="cg-note cg-stagger" style="--d:1s">${roleNote}</p>
       <div class="cg-actions cg-stagger" style="--d:1.1s">
         <button class="btn-register" id="cgMentorAgain" type="button"><span>Add another mentor</span></button>
         <button class="btn-ghost" id="cgMentorBack" type="button">Back to Team</button>
@@ -1249,6 +1278,7 @@ function filteredMentors(){
   const qd = q.replace(/\D/g, ''), numq = q.replace(/^#/, '');
   const res = state.mentors.filter(p =>
     p.name.toLowerCase().includes(q) ||
+    (p.role || 'MENTOR').toLowerCase().includes(q) ||
     (qd.length >= 3 && (p.phone || '').replace(/\D/g, '').includes(qd)) ||
     (/^\d+$/.test(numq) && String(p.number) === numq));
   return {q, res};
@@ -1260,7 +1290,7 @@ function renderMentorRows(animate){
   rows.innerHTML = res.map((p, i) => `
     <div class="row${animate && i < 24 ? ' in' : ''}" style="--i:${i}">
       <span class="c-num"><b>#${p.number}</b></span>
-      <span class="c-name">${hl(p.name, nameQ)}</span>
+      <span class="c-name">${hl(p.name, nameQ)}<span class="role-tag">${esc((p.role || 'MENTOR').toUpperCase())}</span></span>
       <span class="meta">
         <span class="c-cls" data-l="Class">${p.cls}</span>
         <span class="c-age" data-l="Age">${p.age}</span>
@@ -1293,7 +1323,7 @@ function openRemoveMentorModal(number){
 function openAddMentorModal(){
   openModal(`<h3>Add mentor</h3><p class="m-sub">They’ll get the next permanent mentor number (#${state.mentorLast + 1}). All fields are required.</p>
     <form id="addMentorForm" novalidate autocomplete="off">
-      ${fieldsHTML('m')}
+      ${fieldsHTML('m', {maxClass: 12, role: true})}
       <div class="dup" id="mDup" role="alert"></div>
       <div class="m-actions"><button class="btn-ghost" id="mCancel" type="button">Cancel</button><button class="btn-solid" id="mSave" type="submit">Add mentor</button></div>
     </form>`,
@@ -1303,7 +1333,7 @@ function openAddMentorModal(){
     wireFieldClear(form, () => { dupBox.classList.remove('show'); confirmedSig = null; });
     $('#mCancel', m).onclick = () => close();
     async function submit(){
-      const {errors, clean} = validate(readFields(form, 'm'));
+      const {errors, clean} = validate(readFields(form, 'm'), {mentor: true});
       if (showFieldErrors(form, errors)) return;
       const dups = findMentorDuplicates(clean);
       if (dups.length && confirmedSig !== dupSig(clean)){
