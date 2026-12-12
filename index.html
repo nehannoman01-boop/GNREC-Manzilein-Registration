@@ -716,6 +716,18 @@ function findMentorDuplicates(clean){
   const n = normName(clean.name);
   return state.mentors.filter(p => p.cls === clean.cls && normName(p.name) === n);
 }
+/* Public #mentor page only: already-registered = same full name (any class) OR same phone.
+   Admin "Add mentor" keeps using findMentorDuplicates above, unchanged. */
+const normPhone = s => {
+  const raw = String(s || '').replace(/[\s-]/g, '');
+  return /^(\+92|0092|92)\d{10}$/.test(raw) ? '0' + raw.replace(/^(\+92|0092|92)/, '') : raw;
+};
+function findPublicMentorDuplicates(clean){
+  const n = normName(clean.name || ''), ph = normPhone(clean.phone);
+  return state.mentors.filter(p =>
+    (n && normName(p.name || '') === n) ||
+    (ph && normPhone(p.phone) === ph));
+}
 
 /* =====================================================================
    App state / session
@@ -849,6 +861,14 @@ function mentorDupBoxHTML(dups, clean){
     <p>${dups.length === 1 ? 'A mentor with this name is' : 'Mentors with this name are'} already registered in this class${samePhone ? ' (with the same phone number)' : ''}:</p>
     <ul>${items}</ul>
     <p>If this is a <b>different mentor</b> who happens to share the name, you can continue.</p>`;
+}
+
+function mentorAlreadyRegisteredHTML(dups){
+  const items = dups.map(p => `<li><b>Mentor #${p.number}</b> ${esc(p.name)} — Class ${p.cls}, Age ${p.age}</li>`).join('');
+  return `<h4>You are already registered${dups.length === 1 ? ` — Mentor #${dups[0].number}` : ''}</h4>
+    <p>You are already registered as a mentor, so you have <b>not</b> been registered again and no new number has been given.</p>
+    <ul>${items}</ul>
+    <p>Please remember your mentor number — you’ll need it on the day. If you think this is a mistake, please contact the organiser.</p>`;
 }
 
 /* ---------- modal ---------- */
@@ -1065,8 +1085,7 @@ function viewMentorRegister(){
     <p class="foot rise" style="--d:.7s">GNREC MANZILEIN · Sports Morning</p>
   </main>`;
   const form = $('#mentorRegForm'), dupBox = $('#pmDupBox'), btn = $('#pmRegBtn');
-  let confirmedSig = null;
-  wireFieldClear(form, () => { dupBox.classList.remove('show'); confirmedSig = null; $('#mentorFormError').classList.remove('show'); });
+  wireFieldClear(form, () => { dupBox.classList.remove('show'); $('#mentorFormError').classList.remove('show'); });
 
   async function submit(){
     $('#mentorFormError').classList.remove('show');
@@ -1075,19 +1094,19 @@ function viewMentorRegister(){
     const {errors, clean} = validate(values, {mentor: true});
     clean.role = 'MENTOR';
     if (showFieldErrors(form, errors)){ const c = $('#mentorFormCard'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); return; }
-    const dups = findMentorDuplicates(clean);
-    if (dups.length && confirmedSig !== dupSig(clean)){
-      dupBox.innerHTML = mentorDupBoxHTML(dups, clean) + `<div class="row-btns"><button type="button" class="btn-ghost" id="pmDupEdit">Let me check again</button><button type="button" class="btn-solid" id="pmDupGo">Different mentor — register</button></div>`;
+    const dups = findPublicMentorDuplicates(clean);
+    if (dups.length){
+      // Hard block: already registered — no new record, no new number, form stays filled.
+      dupBox.innerHTML = mentorAlreadyRegisteredHTML(dups);
       dupBox.classList.remove('show'); void dupBox.offsetWidth; dupBox.classList.add('show');
       dupBox.scrollIntoView({block:'center', behavior: REDUCED ? 'auto' : 'smooth'});
-      $('#pmDupEdit').onclick = () => { dupBox.classList.remove('show'); $('#pmfirst').focus(); };
-      $('#pmDupGo').onclick = () => { confirmedSig = dupSig(clean); dupBox.classList.remove('show'); submit(); };
+      btn.disabled = false; btn.classList.remove('loading'); $('#pmRegLabel').textContent = 'Register as Mentor';
       return;
     }
     btn.disabled = true; btn.classList.add('loading'); $('#pmRegLabel').textContent = 'Registering…';
     try {
       const [rec] = await Promise.all([store.registerMentor(clean), sleep(450)]);
-      form.reset(); $$('.field', form).forEach(f => f.classList.remove('invalid')); confirmedSig = null; dupBox.classList.remove('show');
+      form.reset(); $$('.field', form).forEach(f => f.classList.remove('invalid')); dupBox.classList.remove('show');
       showMentorCongrats(rec, {public: true});
     } catch(err){
       console.error(err);
