@@ -492,7 +492,7 @@ class LocalStore {
     this._get();
     window.addEventListener('storage', e => { if (e.key === this.KEY) this._emit(); });
   }
-  _seedState(){ return {participants: SEED_RECORDS(), lastNumber: SEED.length}; }
+  _seedState(){ return {participants: SEED_RECORDS(), lastNumber: SEED.length, mentors: [], lastMentorNumber: 0}; }
   _get(){
     if (this.memOnly) return this.mem;
     let raw = null;
@@ -501,7 +501,11 @@ class LocalStore {
     if (raw){
       try {
         const d = JSON.parse(raw);
-        if (d && Array.isArray(d.participants) && typeof d.lastNumber === 'number') return d;
+        if (d && Array.isArray(d.participants) && typeof d.lastNumber === 'number'){
+          if (!Array.isArray(d.mentors)) d.mentors = [];                 // older saved state: no mentors yet
+          if (typeof d.lastMentorNumber !== 'number') d.lastMentorNumber = 0;
+          return d;
+        }
       } catch(e){}
       try { localStorage.setItem(this.KEY + '_corrupt_' + Date.now(), raw); } catch(e){}
     }
@@ -515,7 +519,9 @@ class LocalStore {
   _snap(){
     const s = this._get();
     const maxN = s.participants.reduce((m,p) => Math.max(m, p.number), 0);
-    return {list: sortList(s.participants), last: Math.max(s.lastNumber, maxN)};
+    const maxM = s.mentors.reduce((m,p) => Math.max(m, p.number), 0);
+    return {list: sortList(s.participants), last: Math.max(s.lastNumber, maxN),
+            mentors: sortList(s.mentors), mentorLast: Math.max(s.lastMentorNumber, maxM)};
   }
   _emit(){ const sn = this._snap(); this.listeners.forEach(cb => cb(sn)); }
   subscribe(cb){ this.listeners.add(cb); cb(this._snap()); return () => this.listeners.delete(cb); }
@@ -531,6 +537,20 @@ class LocalStore {
   async remove(number){
     const s = this._get();
     s.participants = s.participants.filter(p => p.number !== number);   // lastNumber untouched
+    this._set(s); this._emit();
+  }
+  async registerMentor(d){
+    const s = this._get();
+    const maxM = s.mentors.reduce((m,p) => Math.max(m, p.number), 0);
+    const n = Math.max(s.lastMentorNumber, maxM) + 1;      // separate series, never reused
+    const rec = makeRecord(n, d);
+    s.mentors.push(rec); s.lastMentorNumber = n;
+    this._set(s); this._emit();
+    return rec;
+  }
+  async removeMentor(number){
+    const s = this._get();
+    s.mentors = s.mentors.filter(p => p.number !== number);   // lastMentorNumber untouched
     this._set(s); this._emit();
   }
   async getAdminAuth(){
@@ -550,7 +570,7 @@ class LocalStore {
 class FirestoreStore {
   constructor(cfg){
     this.cfg = cfg; this.listeners = new Set(); this.persistent = true; this.mode = 'firebase';
-    this.list = []; this.last = 0; this.F = null; this.db = null;
+    this.list = []; this.last = 0; this.mentors = []; this.mentorLast = 0; this.F = null; this.db = null;
   }
   async init(){
     const base = 'https://www.gstatic.com/firebasejs/' + FIREBASE_SDK_VERSION + '/';
@@ -569,6 +589,13 @@ class FirestoreStore {
     F.onSnapshot(F.doc(this.db, 'meta', 'counter'), d => {
       this.last = d.exists() ? (d.data().last || 0) : 0; this._emit();
     }, err => console.error('counter listener', err));
+    F.onSnapshot(F.collection(this.db, 'mentors'), snap => {
+      this.mentors = sortList(snap.docs.map(d => d.data()));
+      this._emit();
+    }, err => console.error('mentors listener', err));
+    F.onSnapshot(F.doc(this.db, 'meta', 'mentorCounter'), d => {
+      this.mentorLast = d.exists() ? (d.data().last || 0) : 0; this._emit();
+    }, err => console.error('mentor counter listener', err));
     for (let i = 0; i < 100 && !this.list.length && !this.last; i++) await sleep(50);
   }
   _id(n){ return 'p' + String(n).padStart(5, '0'); }
@@ -585,7 +612,9 @@ class FirestoreStore {
   }
   _snap(){
     const maxN = this.list.reduce((m,p) => Math.max(m, p.number), 0);
-    return {list: this.list, last: Math.max(this.last, maxN)};
+    const maxM = this.mentors.reduce((m,p) => Math.max(m, p.number), 0);
+    return {list: this.list, last: Math.max(this.last, maxN),
+            mentors: this.mentors, mentorLast: Math.max(this.mentorLast, maxM)};
   }
   _emit(){ const sn = this._snap(); this.listeners.forEach(cb => cb(sn)); }
   subscribe(cb){ this.listeners.add(cb); cb(this._snap()); return () => this.listeners.delete(cb); }
@@ -602,6 +631,21 @@ class FirestoreStore {
   }
   async remove(number){
     await this.F.deleteDoc(this.F.doc(this.db, 'participants', this._id(number)));   // counter untouched
+  }
+  _mid(n){ return 'm' + String(n).padStart(5, '0'); }
+  async registerMentor(d){
+    const F = this.F, db = this.db, cref = F.doc(db, 'meta', 'mentorCounter');
+    return F.runTransaction(db, async tx => {
+      const c = await tx.get(cref);
+      const n = (c.exists() ? (c.data().last || 0) : 0) + 1;   // mentor series starts at #1
+      const rec = makeRecord(n, d);
+      tx.set(F.doc(db, 'mentors', this._mid(n)), rec);
+      tx.set(cref, {last: n});
+      return rec;
+    });
+  }
+  async removeMentor(number){
+    await this.F.deleteDoc(this.F.doc(this.db, 'mentors', this._mid(number)));   // mentor counter untouched
   }
   async getAdminAuth(){
     const d = await this.F.getDoc(this.F.doc(this.db, 'meta', 'admin'));
@@ -656,11 +700,15 @@ function findDuplicates(clean){
   return state.list.filter(p => p.cls === clean.cls && normName(p.name) === n);
 }
 const dupSig = c => [normName(c.name), c.cls, c.age, c.phone].join('|');
+function findMentorDuplicates(clean){
+  const n = normName(clean.name);
+  return state.mentors.filter(p => p.cls === clean.cls && normName(p.name) === n);
+}
 
 /* =====================================================================
    App state / session
    ===================================================================== */
-const state = {list: [], last: 0, query: '', view: '', auth: null};
+const state = {list: [], last: 0, query: '', mentors: [], mentorLast: 0, mentorQuery: '', view: '', auth: null};
 const SESSION_KEY = 'gnrec_manzilein_admin_session';
 const app = $('#app');
 
@@ -762,6 +810,15 @@ function dupBoxHTML(dups, clean){
     <p>If this is a <b>different student</b> who happens to share the name, you can continue.</p>`;
 }
 
+function mentorDupBoxHTML(dups, clean){
+  const items = dups.map(p => `<li><b>#${p.number}</b> ${esc(p.name)} — Class ${p.cls}, Age ${p.age}${p.phone ? ', ' + esc(p.phone) : ''}</li>`).join('');
+  const samePhone = clean.phone && dups.some(p => p.phone === clean.phone);
+  return `<h4>Same name found in Class ${clean.cls}</h4>
+    <p>${dups.length === 1 ? 'A mentor with this name is' : 'Mentors with this name are'} already registered in this class${samePhone ? ' (with the same phone number)' : ''}:</p>
+    <ul>${items}</ul>
+    <p>If this is a <b>different mentor</b> who happens to share the name, you can continue.</p>`;
+}
+
 /* ---------- modal ---------- */
 let modalClose = null;
 function openModal(html, setup){
@@ -833,6 +890,38 @@ function showCongrats(p){
     const n = $('#rfirst'); if (n){ n.focus({preventScroll:true}); window.scrollTo({top:0, behavior: REDUCED ? 'auto' : 'smooth'}); }
   });
   setTimeout(() => { const b = $('#cgAgain', el); b && b.focus({preventScroll:true}); }, 900);
+}
+
+function showMentorCongrats(m){
+  closeCongrats(true);
+  const el = document.createElement('section');
+  el.className = 'congrats';
+  el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'cgTitle');
+  el.innerHTML = `
+    <div class="cg-inner">
+      <p class="cg-eyebrow cg-stagger" style="--d:.1s">Registration complete</p>
+      <h2 class="cg-title cg-stagger" id="cgTitle" style="--d:.2s">Congratulations!</h2>
+      <p class="cg-name cg-stagger" style="--d:.3s">${esc(m.name)}</p>
+      <div class="cg-badge">
+        <span class="sr">Mentor #${m.number}</span>
+        <span class="cg-label cg-stagger" style="--d:.4s" aria-hidden="true">Mentor</span>
+        <span class="cg-num" id="cgNum" aria-hidden="true">#0</span>
+        <span class="cg-line"></span>
+      </div>
+      <p class="cg-meta cg-stagger" style="--d:.9s">Class ${m.cls} · Age ${m.age}</p>
+      <p class="cg-note cg-stagger" style="--d:1s">You’re registered as a <b>MENTOR</b> for the <b>GNREC MANZILEIN — Sports Morning</b>. Please remember your Mentor Number — you’ll need it on the day.</p>
+      <div class="cg-actions cg-stagger" style="--d:1.1s">
+        <button class="btn-register" id="cgMentorAgain" type="button"><span>Add another mentor</span></button>
+        <button class="btn-ghost" id="cgMentorBack" type="button">Back to Team</button>
+      </div>
+    </div>`;
+  document.body.appendChild(el);
+  document.body.classList.add('noscroll');
+  el.scrollTop = 0;
+  setTimeout(() => animateNumber($('#cgNum', el), m.number, 1200, '#'), 400);
+  $('#cgMentorAgain', el).addEventListener('click', async () => { await closeCongrats(); openAddMentorModal(); });
+  $('#cgMentorBack', el).addEventListener('click', async () => { await closeCongrats(); });
+  setTimeout(() => { const b = $('#cgMentorAgain', el); b && b.focus({preventScroll:true}); }, 900);
 }
 
 /* =====================================================================
@@ -962,6 +1051,7 @@ function viewAdmin(){
       <div class="admin-brand">${mark('sm')}<div><h1>GNREC MANZILEIN</h1><p>Gulshan-e-Noor · Admin</p></div></div>
       <div class="admin-actions">${modeBadge}
         <a class="pill-link" href="#register">Registration form</a>
+        <a class="pill-link" href="#team">Team</a>
         ${themeBtn()}
         <button class="pill-link" id="btnPw" type="button">Change password</button>
         <button class="pill-link" id="btnOut" type="button">Logout</button>
@@ -970,6 +1060,8 @@ function viewAdmin(){
     <section class="stats">
       <div class="card tile rise" style="--d:.08s"><div class="k">Total participants</div><div class="v" id="statTotal" data-v="0">0</div><div class="s">Live count</div></div>
       <div class="card tile rise" style="--d:.14s"><div class="k">Next participant number</div><div class="v acc" id="statNext" data-v="0">#0</div><div class="s">Numbers are permanent &amp; never reused</div></div>
+      <div class="card tile rise" style="--d:.17s"><div class="k">Total mentors</div><div class="v" id="statMentorTotal" data-v="0">0</div><div class="s">Live count</div></div>
+      <div class="card tile rise" style="--d:.2s"><div class="k">Next mentor number</div><div class="v acc" id="statMentorNext" data-v="0">#0</div><div class="s">Numbers are permanent &amp; never reused</div></div>
       <div class="card breakdown rise" style="--d:.2s"><div class="k">Participants by class</div><div class="bars" id="bars"></div></div>
     </section>
     <section class="card toolbar rise" style="--d:.26s">
@@ -1039,6 +1131,8 @@ function renderAdminData(first){
   if (state.view !== 'admin') return;
   animateNumber($('#statTotal'), state.list.length, first ? 1200 : 600);
   animateNumber($('#statNext'), state.last + 1, first ? 1200 : 600, '#');
+  animateNumber($('#statMentorTotal'), state.mentors.length, first ? 1200 : 600);
+  animateNumber($('#statMentorNext'), state.mentorLast + 1, first ? 1200 : 600, '#');
   const counts = Array.from({length: 8}, (_, i) => state.list.filter(p => p.cls === i + 1).length);
   const max = Math.max(1, ...counts);
   const bars = $('#bars');
@@ -1097,6 +1191,135 @@ function openAddModal(){
     form.addEventListener('submit', e => { e.preventDefault(); if (!save.disabled) submit(); });
   });
 }
+/* =====================================================================
+   VIEW: admin Team (mentors) — admin only, no public form/link
+   ===================================================================== */
+function viewTeam(){
+  state.view = 'team';
+  const modeBadge = store.mode === 'firebase'
+    ? '<span class="badge live"><i></i><span>Live sync · Firebase</span></span>'
+    : '<span class="badge"><i></i><span>Offline mode · saved on this device</span></span>';
+  app.innerHTML = `
+  <main class="wrap wide fade-in">
+    <div class="admin-head rise">
+      <div class="admin-brand">${mark('sm')}<div><h1>GNREC MANZILEIN</h1><p>Gulshan-e-Noor · Admin</p></div></div>
+      <div class="admin-actions">${modeBadge}
+        <a class="pill-link" href="#admin">← Dashboard</a>
+        <a class="pill-link" href="#register">Registration form</a>
+        ${themeBtn()}
+        <button class="pill-link" id="btnPw" type="button">Change password</button>
+        <button class="pill-link" id="btnOut" type="button">Logout</button>
+      </div>
+    </div>
+    <section class="stats">
+      <div class="card tile rise" style="--d:.08s"><div class="k">Total mentors</div><div class="v" id="statMentorTotal" data-v="0">0</div><div class="s">Live count</div></div>
+      <div class="card tile rise" style="--d:.14s"><div class="k">Next mentor number</div><div class="v acc" id="statMentorNext" data-v="0">#0</div><div class="s">Numbers are permanent &amp; never reused</div></div>
+    </section>
+    <section class="card toolbar rise" style="--d:.2s">
+      <div class="search"><div class="control">${ICON.search}<input id="mq" type="text" autocomplete="off" placeholder="Search by name or phone…" aria-label="Search mentors"></div><button class="clear" id="mqClear" type="button" aria-label="Clear search">${ICON.x}</button></div>
+      <div class="tb-btns"><button class="btn-solid" id="btnAddMentor" type="button">Add mentor</button></div>
+    </section>
+    <section class="card list rise" style="--d:.26s">
+      <div class="list-meta"><span id="mentorListCount"></span><span>Newest numbers at the bottom</span></div>
+      <div class="list-head"><span>No.</span><span>Name</span><span>Class</span><span>Age</span><span>Phone</span><span></span></div>
+      <div id="mentorRows"></div>
+      <div class="empty" id="mentorEmpty"><b>No mentors found</b>Try a different name or phone number, or add the first mentor.</div>
+    </section>
+  </main>`;
+  $('#btnOut').onclick = () => { setSession(false); toast('Logged out'); location.hash = ''; route(); };
+  $('#btnPw').onclick = openPasswordModal;
+  $('#btnAddMentor').onclick = openAddMentorModal;
+  const q = $('#mq'), clr = $('#mqClear');
+  q.value = state.mentorQuery; clr.classList.toggle('show', !!state.mentorQuery);
+  let tick = 0;
+  q.addEventListener('input', () => {
+    state.mentorQuery = q.value; clr.classList.toggle('show', !!q.value);
+    cancelAnimationFrame(tick); tick = requestAnimationFrame(() => renderMentorRows(false));
+  });
+  clr.onclick = () => { q.value = ''; state.mentorQuery = ''; clr.classList.remove('show'); renderMentorRows(false); q.focus(); };
+  $('#mentorRows').addEventListener('click', e => {
+    const b = e.target.closest('[data-del-mentor]'); if (!b) return;
+    openRemoveMentorModal(parseInt(b.dataset.delMentor, 10));
+  });
+  renderTeamData(true);
+}
+function filteredMentors(){
+  const q = state.mentorQuery.trim().toLowerCase();       // case-insensitive: caps never matter
+  if (!q) return {q, res: state.mentors};
+  const qd = q.replace(/\D/g, ''), numq = q.replace(/^#/, '');
+  const res = state.mentors.filter(p =>
+    p.name.toLowerCase().includes(q) ||
+    (qd.length >= 3 && (p.phone || '').replace(/\D/g, '').includes(qd)) ||
+    (/^\d+$/.test(numq) && String(p.number) === numq));
+  return {q, res};
+}
+function renderMentorRows(animate){
+  const rows = $('#mentorRows'); if (!rows) return;
+  const {q, res} = filteredMentors();
+  const nameQ = q.replace(/^#/, '');
+  rows.innerHTML = res.map((p, i) => `
+    <div class="row${animate && i < 24 ? ' in' : ''}" style="--i:${i}">
+      <span class="c-num"><b>#${p.number}</b></span>
+      <span class="c-name">${hl(p.name, nameQ)}</span>
+      <span class="meta">
+        <span class="c-cls" data-l="Class">${p.cls}</span>
+        <span class="c-age" data-l="Age">${p.age}</span>
+        <span class="c-phone" data-l="Phone">${p.phone ? esc(p.phone) : '<i class="none">—</i>'}</span>
+      </span>
+      <button class="icon-btn" data-del-mentor="${p.number}" aria-label="Remove ${esc(p.name)}" title="Remove">${ICON.trash}</button>
+    </div>`).join('');
+  $('#mentorEmpty').classList.toggle('show', res.length === 0);
+  $('#mentorListCount').textContent = q ? `Showing ${res.length} of ${state.mentors.length}` : `All ${state.mentors.length} mentors`;
+}
+function renderTeamData(first){
+  if (state.view !== 'team') return;
+  animateNumber($('#statMentorTotal'), state.mentors.length, first ? 1200 : 600);
+  animateNumber($('#statMentorNext'), state.mentorLast + 1, first ? 1200 : 600, '#');
+  renderMentorRows(first);
+}
+function openRemoveMentorModal(number){
+  const p = state.mentors.find(x => x.number === number); if (!p) return;
+  openModal(`<h3>Remove mentor?</h3>
+    <p class="m-sub"><b>#${p.number} ${esc(p.name)}</b> (Class ${p.cls}, Age ${p.age}) will be removed. Mentor number #${p.number} is retired and will <b>never</b> be given to anyone else.</p>
+    <div class="m-actions"><button class="btn-ghost" id="mNo" type="button">Cancel</button><button class="btn-solid red" id="mYes" type="button">Yes, remove</button></div>`,
+  (m, close) => {
+    $('#mNo', m).onclick = () => close();
+    $('#mYes', m).onclick = async () => {
+      try { await store.removeMentor(number); toast('Removed mentor #' + number + ' ' + p.name); close(); }
+      catch(e){ console.error(e); toast('Could not remove — please try again', 'bad'); }
+    };
+  });
+}
+function openAddMentorModal(){
+  openModal(`<h3>Add mentor</h3><p class="m-sub">They’ll get the next permanent mentor number (#${state.mentorLast + 1}). All fields are required.</p>
+    <form id="addMentorForm" novalidate autocomplete="off">
+      ${fieldsHTML('m')}
+      <div class="dup" id="mDup" role="alert"></div>
+      <div class="m-actions"><button class="btn-ghost" id="mCancel" type="button">Cancel</button><button class="btn-solid" id="mSave" type="submit">Add mentor</button></div>
+    </form>`,
+  (m, close) => {
+    const form = $('#addMentorForm', m), dupBox = $('#mDup', m), save = $('#mSave', m);
+    let confirmedSig = null;
+    wireFieldClear(form, () => { dupBox.classList.remove('show'); confirmedSig = null; });
+    $('#mCancel', m).onclick = () => close();
+    async function submit(){
+      const {errors, clean} = validate(readFields(form, 'm'));
+      if (showFieldErrors(form, errors)) return;
+      const dups = findMentorDuplicates(clean);
+      if (dups.length && confirmedSig !== dupSig(clean)){
+        dupBox.innerHTML = mentorDupBoxHTML(dups, clean) + `<div class="row-btns"><button type="button" class="btn-ghost" id="mDupEdit">Check again</button><button type="button" class="btn-solid" id="mDupGo">Different mentor — add</button></div>`;
+        dupBox.classList.remove('show'); void dupBox.offsetWidth; dupBox.classList.add('show');
+        $('#mDupEdit', m).onclick = () => dupBox.classList.remove('show');
+        $('#mDupGo', m).onclick = () => { confirmedSig = dupSig(clean); dupBox.classList.remove('show'); submit(); };
+        return;
+      }
+      save.disabled = true; save.textContent = 'Adding…';
+      try { const rec = await store.registerMentor(clean); close(true); showMentorCongrats(rec); }
+      catch(e){ console.error(e); toast('Could not add — please try again', 'bad'); save.disabled = false; save.textContent = 'Add mentor'; }
+    }
+    form.addEventListener('submit', e => { e.preventDefault(); if (!save.disabled) submit(); });
+  });
+}
 function openPasswordModal(){
   openModal(`<h3>Change admin password</h3><p class="m-sub">The new password is saved only as a secure hash.</p>
     <form id="pwForm" novalidate autocomplete="off">
@@ -1141,6 +1364,7 @@ function exportCSV(){
 function onData(){
   if (state.view === 'register') animateNumber($('#heroCount'), state.list.length, 1300);
   else if (state.view === 'admin') renderAdminData(false);
+  else if (state.view === 'team') renderTeamData(false);
 }
 async function route(){
   if (modalClose) modalClose(true);
@@ -1149,7 +1373,9 @@ async function route(){
   const h = location.hash.replace('#', '');
   const admin = isAdmin();
   window.scrollTo(0, 0);
-  if (h === 'admin' || (h === '' && admin)){
+  if (h === 'team'){
+    if (admin) viewTeam(); else viewLogin();
+  } else if (h === 'admin' || (h === '' && admin)){
     if (admin) viewAdmin(); else viewLogin();
   } else viewRegister();
 }
@@ -1160,7 +1386,7 @@ addEventListener('hashchange', route);
   setTheme(curTheme());
   try {
     await store.init();
-    store.subscribe(sn => { state.list = sn.list; state.last = sn.last; onData(); });
+    store.subscribe(sn => { state.list = sn.list; state.last = sn.last; state.mentors = sn.mentors || []; state.mentorLast = sn.mentorLast || 0; onData(); });
     if (!store.persistent) setTimeout(() => toast('Your browser is blocking storage — data will not be kept after closing this page.', 'bad', 6000), 800);
     await route();
   } catch(err){
